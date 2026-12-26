@@ -13,61 +13,21 @@ import {
   formatNumber,
   formatPercent,
 } from './FormControls';
-
-const MODE_META: Record<
-  OptionMode,
-  {
-    title: string;
-    sLabel: string;
-    kLabel: string;
-    tLabel: string;
-    yLabel: string;
-    unitSuffix: string;
-    desc: string;
-  }
-> = {
-  employee: {
-    title: 'Employee Stock Options',
-    sLabel: 'Current Stock Price (S)',
-    kLabel: 'Exercise / Strike Price (K)',
-    tLabel: 'Avg. Maturity (T)',
-    yLabel: 'Dividend Yield (y)',
-    unitSuffix: '',
-    desc: 'Black-Scholes-Merton with iterative warrant dilution adjustment (Damodaran fcfeginzu / empopt).',
-  },
-  patent: {
-    title: 'Real Option: Patent / Delay',
-    sLabel: 'PV of Expected Cash Flows ($M)',
-    kLabel: 'Development Cost ($M)',
-    tLabel: 'Patent Life (Years)',
-    yLabel: 'Cost of Delay (1/Life)',
-    unitSuffix: 'M',
-    desc: 'Values a product patent or natural resource reserve as a call option to delay investment (optval.xls).',
-  },
-  distressed: {
-    title: 'Equity as Call Option (Distressed)',
-    sLabel: 'Value of Firm Assets ($M)',
-    kLabel: 'Face Value of Debt ($M)',
-    tLabel: 'Debt Duration (Years)',
-    yLabel: 'Asset Payout / Leakage',
-    unitSuffix: 'M',
-    desc: 'Values equity in a deeply distressed firm as a call option on firm assets (optval.xls).',
-  },
-};
+import { useI18n } from '../i18n/I18nContext';
 
 export const OptionsView: React.FC = () => {
+  const { t } = useI18n();
   const [input, setInput] = useState<OptionInput>(DEFAULT_OPTION_INPUTS.employee);
   const output = useMemo(() => calculateOptionValuation(input), [input]);
-  const meta = MODE_META[input.mode];
+  const meta = t.options.modes[input.mode];
+  const unitSuffix = input.mode === 'employee' ? '' : 'M';
 
   const switchMode = (mode: OptionMode) => setInput(DEFAULT_OPTION_INPUTS[mode]);
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-white">
-          Black-Scholes-Merton &amp; Real Options Valuation
-        </h2>
+        <h2 className="text-xl font-bold text-white">{t.options.title}</h2>
         <p className="text-xs text-slate-400">{meta.desc}</p>
       </div>
 
@@ -83,7 +43,7 @@ export const OptionsView: React.FC = () => {
                 : 'border-slate-700 bg-slate-900/70 text-slate-400 hover:text-slate-200'
             }`}
           >
-            {MODE_META[m].title}
+            {t.options.modes[m].title}
           </button>
         ))}
       </div>
@@ -92,10 +52,10 @@ export const OptionsView: React.FC = () => {
         <StatCard
           label={
             input.mode === 'distressed'
-              ? 'Equity Value (Call)'
+              ? t.options.kpiEquityCall
               : input.mode === 'patent'
-              ? 'Value of Patent / Option'
-              : 'Call Value / Option'
+              ? t.options.kpiPatentVal
+              : t.options.kpiCallPerOpt
           }
           value={
             formatCurrency(
@@ -103,41 +63,41 @@ export const OptionsView: React.FC = () => {
                 ? output.dilutedCallValue
                 : output.callValue,
               2
-            ) + meta.unitSuffix
+            ) + unitSuffix
           }
-          subtext={`Intrinsic: ${formatCurrency(output.intrinsicCall, 2)}${meta.unitSuffix} | Time Val: ${formatCurrency(output.timeValueCall, 2)}${meta.unitSuffix}`}
+          subtext={`${t.options.kpiIntrinsic}: ${formatCurrency(output.intrinsicCall, 2)}${unitSuffix} | ${t.options.kpiTimeVal}: ${formatCurrency(output.timeValueCall, 2)}${unitSuffix}`}
           accent="indigo"
         />
         {input.mode === 'employee' ? (
           <StatCard
-            label="Total Value of Options"
+            label={t.options.kpiTotalOptVal}
             value={formatCurrency(output.totalOptionValue, 1) + 'M'}
-            subtext={`Subtract from Equity Value (${input.optionsOutstanding}M opts)`}
+            subtext={`${t.options.kpiTotalOptSub} (${input.optionsOutstanding}M)`}
             accent="amber"
           />
         ) : input.mode === 'distressed' ? (
           <StatCard
-            label="Implied Market Value of Debt"
+            label={t.options.kpiImpliedDebt}
             value={formatCurrency(output.impliedDebtValue, 1) + 'M'}
-            subtext={`Implied YTM: ${formatPercent(output.impliedYieldToMaturity, 2)}`}
+            subtext={`${t.options.kpiImpliedYtm}: ${formatPercent(output.impliedYieldToMaturity, 2)}`}
             accent="amber"
           />
         ) : (
           <StatCard
-            label="Static NPV (S − K)"
+            label={t.options.kpiStaticNpv}
             value={formatCurrency(input.underlyingValue - input.strikePrice, 1) + 'M'}
-            subtext="Option value captures upside flexibility"
+            subtext={t.options.kpiStaticNpvSub}
             accent="amber"
           />
         )}
         <StatCard
-          label="Put Value (BSM)"
-          value={formatCurrency(output.putValue, 2) + meta.unitSuffix}
+          label={t.options.kpiPutVal}
+          value={formatCurrency(output.putValue, 2) + unitSuffix}
           subtext={`d1 = ${formatNumber(output.d1, 3)} | d2 = ${formatNumber(output.d2, 3)}`}
           accent="slate"
         />
         <StatCard
-          label="Call Delta (Δ)"
+          label={t.options.kpiDelta}
           value={formatNumber(output.deltaCall, 4)}
           subtext={`N(d1)=${formatNumber(output.nd1, 3)} | N(d2)=${formatNumber(output.nd2, 3)}`}
           accent="emerald"
@@ -146,7 +106,7 @@ export const OptionsView: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="xl:col-span-5">
-          <SectionCard title="Option Parameters">
+          <SectionCard title={t.options.secParamsTitle}>
             <div className="grid grid-cols-2 gap-3">
               <NumberField
                 label={meta.sLabel}
@@ -168,17 +128,17 @@ export const OptionsView: React.FC = () => {
                 onChange={(v) => setInput((p) => ({ ...p, timeToExpiration: Math.max(0.05, v) }))}
                 step={0.5}
                 min={0.05}
-                suffix="yrs"
+                suffix={t.fcff.yrsSuffix}
               />
               <NumberField
-                label="Risk-Free Rate (r)"
+                label={t.options.rf}
                 value={input.riskFreeRate}
                 onChange={(v) => setInput((p) => ({ ...p, riskFreeRate: v }))}
                 isPercent
                 step={0.1}
               />
               <NumberField
-                label="Volatility (σ)"
+                label={t.options.vol}
                 value={input.volatility}
                 onChange={(v) => setInput((p) => ({ ...p, volatility: Math.max(0.01, v) }))}
                 isPercent
@@ -194,13 +154,13 @@ export const OptionsView: React.FC = () => {
               {input.mode === 'employee' && (
                 <>
                   <NumberField
-                    label="Shares Out. (M)"
+                    label={t.options.sharesOut}
                     value={input.sharesOutstanding}
                     onChange={(v) => setInput((p) => ({ ...p, sharesOutstanding: v }))}
                     step={5}
                   />
                   <NumberField
-                    label="Options Out. (M)"
+                    label={t.options.optsOut}
                     value={input.optionsOutstanding}
                     onChange={(v) => setInput((p) => ({ ...p, optionsOutstanding: v }))}
                     step={1}
@@ -214,7 +174,7 @@ export const OptionsView: React.FC = () => {
                       }
                       className="rounded border-slate-600 bg-slate-900 text-indigo-500"
                     />
-                    Apply iterative warrant dilution adjustment
+                    {t.options.applyDilution}
                   </label>
                 </>
               )}
@@ -223,15 +183,15 @@ export const OptionsView: React.FC = () => {
         </div>
 
         <div className="xl:col-span-7">
-          <SectionCard title="Option Greeks & Diagnostics">
+          <SectionCard title={t.options.secGreeksTitle}>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {[
-                { name: 'Delta (Δ)', val: formatNumber(output.deltaCall, 4), desc: '∂C / ∂S' },
-                { name: 'Gamma (Γ)', val: formatNumber(output.gamma, 5), desc: '∂²C / ∂S²' },
-                { name: 'Vega (ν)', val: formatNumber(output.vega, 4), desc: 'Per +1% σ' },
-                { name: 'Theta (Θ)', val: formatNumber(output.thetaCall, 4), desc: 'Annual decay' },
-                { name: 'Rho (ρ)', val: formatNumber(output.rhoCall, 4), desc: 'Per +1% r' },
-                { name: 'N(d2)', val: formatPercent(output.nd2, 2), desc: 'Risk-neutral ITM prob.' },
+                { name: 'Delta (Δ)', val: formatNumber(output.deltaCall, 4), desc: t.options.greeks.delta },
+                { name: 'Gamma (Γ)', val: formatNumber(output.gamma, 5), desc: t.options.greeks.gamma },
+                { name: 'Vega (ν)', val: formatNumber(output.vega, 4), desc: t.options.greeks.vega },
+                { name: 'Theta (Θ)', val: formatNumber(output.thetaCall, 4), desc: t.options.greeks.theta },
+                { name: 'Rho (ρ)', val: formatNumber(output.rhoCall, 4), desc: t.options.greeks.rho },
+                { name: 'N(d2)', val: formatPercent(output.nd2, 2), desc: t.options.greeks.nd2 },
               ].map((g) => (
                 <div
                   key={g.name}

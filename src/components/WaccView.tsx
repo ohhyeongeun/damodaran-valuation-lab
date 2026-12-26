@@ -14,9 +14,11 @@ import {
   formatNumber,
   formatPercent,
 } from './FormControls';
+import { useI18n } from '../i18n/I18nContext';
 import { RotateCcw } from 'lucide-react';
 
 export const WaccView: React.FC = () => {
+  const { t } = useI18n();
   const [input, setInput] = useState<WaccInput>(DEFAULT_WACC_INPUT);
   const output = useMemo(() => calculateWacc(input), [input]);
 
@@ -29,90 +31,89 @@ export const WaccView: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-white">
-            WACC, Bottom-Up Beta &amp; Synthetic Credit Rating
-          </h2>
+          <h2 className="text-xl font-bold text-white">{t.wacc.title}</h2>
           <p className="text-xs text-slate-400">
-            Inspired by Damodaran&apos;s <code className="text-indigo-300">wacccalc.xls</code> &amp;{' '}
-            <code className="text-indigo-300">ratings.xls</code> — CAPM, Hamada levered beta,
-            interest-coverage synthetic rating, and market value of debt.
+            {t.wacc.subtitlePrefix}
+            <code className="text-indigo-300">wacccalc.xls</code> &amp;{' '}
+            <code className="text-indigo-300">ratings.xls</code>
+            {t.wacc.subtitleSuffix}
           </p>
         </div>
         <button
           onClick={() => setInput(DEFAULT_WACC_INPUT)}
           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
         >
-          <RotateCcw className="h-3.5 w-3.5" /> Reset Defaults
+          <RotateCcw className="h-3.5 w-3.5" /> {t.app.resetDefaults}
         </button>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label="Weighted Avg. Cost of Capital"
+          label={t.wacc.kpiWacc}
           value={formatPercent(output.wacc, 2)}
-          subtext={`Equity ${formatPercent(output.equityWeight, 1)} / Debt ${formatPercent(output.debtWeight, 1)}`}
+          subtext={`${t.wacc.equityLabel} ${formatPercent(output.equityWeight, 1)} / ${t.wacc.debtLabel} ${formatPercent(output.debtWeight, 1)}`}
           accent="indigo"
         />
         <StatCard
-          label="Cost of Equity (CAPM)"
+          label={t.wacc.kpiKe}
           value={formatPercent(output.costOfEquity, 2)}
-          subtext={`Levered Beta: ${formatNumber(output.leveredBeta, 2)}`}
+          subtext={`${t.wacc.kpiLeveredBeta}: ${formatNumber(output.leveredBeta, 2)}`}
           accent="emerald"
         />
         <StatCard
-          label="After-Tax Cost of Debt"
+          label={t.wacc.kpiKdAfter}
           value={formatPercent(output.afterTaxCostOfDebt, 2)}
-          subtext={`Pre-tax: ${formatPercent(output.preTaxCostOfDebt, 2)} (${output.syntheticRating})`}
+          subtext={`${t.wacc.kpiPreTax}: ${formatPercent(output.preTaxCostOfDebt, 2)} (${output.syntheticRating})`}
           accent="amber"
         />
         <StatCard
-          label="Est. Market Value of Debt"
+          label={t.wacc.kpiMvDebt}
           value={formatCurrency(output.marketValueDebt, 0) + 'M'}
-          subtext={`Interest Coverage: ${formatNumber(output.interestCoverageRatio, 2)}x`}
+          subtext={`${t.wacc.kpiCoverage}: ${formatNumber(output.interestCoverageRatio, 2)}x`}
           accent="slate"
         />
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="space-y-5 xl:col-span-5">
-          <SectionCard title="Cost of Equity & Capital Structure">
+          <SectionCard title={t.wacc.secKeTitle}>
             <div className="grid grid-cols-2 gap-3">
               <NumberField
-                label="Risk-Free Rate (Rf)"
+                label={t.wacc.rf}
                 value={input.riskFreeRate}
                 onChange={(v) => setField('riskFreeRate', v)}
                 isPercent
                 step={0.1}
               />
               <NumberField
-                label="Mature Market ERP"
+                label={t.wacc.matureErp}
                 value={input.matureMarketErp}
                 onChange={(v) => setField('matureMarketErp', v)}
                 isPercent
                 step={0.1}
               />
               <NumberField
-                label="Country Risk Premium"
+                label={t.wacc.crp}
                 value={input.countryRiskPremium}
                 onChange={(v) => setField('countryRiskPremium', v)}
                 isPercent
                 step={0.1}
               />
               <NumberField
-                label="Unlevered Beta (βu)"
+                label={t.wacc.unleveredBeta}
                 value={input.unleveredBeta}
                 onChange={(v) => setField('unleveredBeta', v)}
                 step={0.05}
               />
               <NumberField
-                label="Marginal Tax Rate"
+                label={t.wacc.margTax}
                 value={input.marginalTaxRate}
                 onChange={(v) => setField('marginalTaxRate', v)}
                 isPercent
                 step={0.5}
               />
               <NumberField
-                label="Market Cap Equity ($M)"
+                label={t.wacc.mktCap}
                 value={input.marketCapEquity}
                 onChange={(v) => setField('marketCapEquity', v)}
                 step={500}
@@ -121,7 +122,7 @@ export const WaccView: React.FC = () => {
             </div>
           </SectionCard>
 
-          <SectionCard title="Synthetic Rating & Debt Inputs">
+          <SectionCard title={t.wacc.secDebtTitle}>
             <div className="mb-3 flex gap-2">
               {(['large', 'small'] as const).map((sz) => (
                 <button
@@ -133,42 +134,42 @@ export const WaccView: React.FC = () => {
                       : 'border-slate-700 bg-slate-800/50 text-slate-400 hover:text-slate-200'
                   }`}
                 >
-                  {sz === 'large' ? 'Large Cap (> $5B)' : 'Small / Risky (≤ $5B)'}
+                  {sz === 'large' ? t.wacc.largeCap : t.wacc.smallCap}
                 </button>
               ))}
             </div>
             <div className="grid grid-cols-2 gap-3">
               <NumberField
-                label="Book Value of Debt ($M)"
+                label={t.wacc.bookDebt}
                 value={input.bookValueDebt}
                 onChange={(v) => setField('bookValueDebt', v)}
                 step={100}
                 prefix="$"
               />
               <NumberField
-                label="Interest Expense ($M)"
+                label={t.wacc.intExp}
                 value={input.interestExpense}
                 onChange={(v) => setField('interestExpense', v)}
                 step={10}
                 prefix="$"
               />
               <NumberField
-                label="Operating Income EBIT ($M)"
+                label={t.wacc.ebit}
                 value={input.ebit}
                 onChange={(v) => setField('ebit', v)}
                 step={100}
                 prefix="$"
               />
               <NumberField
-                label="Avg. Debt Maturity"
+                label={t.wacc.avgMaturity}
                 value={input.avgDebtMaturityYears}
                 onChange={(v) => setField('avgDebtMaturityYears', v)}
                 step={0.5}
                 min={0.5}
-                suffix="yrs"
+                suffix={t.fcff.yrsSuffix}
               />
               <NumberField
-                label="Country Default Spread"
+                label={t.wacc.countrySpread}
                 value={input.countryDefaultSpread}
                 onChange={(v) => setField('countryDefaultSpread', v)}
                 isPercent
@@ -182,12 +183,12 @@ export const WaccView: React.FC = () => {
                     onChange={(e) => setField('useCustomSpread', e.target.checked)}
                     className="rounded border-slate-600 bg-slate-900 text-indigo-500"
                   />
-                  Override default spread
+                  {t.wacc.overrideSpread}
                 </label>
                 {input.useCustomSpread && (
                   <div className="mt-1.5">
                     <NumberField
-                      label="Custom Spread"
+                      label={t.wacc.customSpread}
                       value={input.customDefaultSpread}
                       onChange={(v) => setField('customDefaultSpread', v)}
                       isPercent
@@ -201,32 +202,33 @@ export const WaccView: React.FC = () => {
         </div>
 
         <div className="space-y-6 xl:col-span-7">
-          {/* Capital Structure Visual Bar */}
-          <SectionCard title="Capital Structure & WACC Contribution">
+          <SectionCard title={t.wacc.secCapStructTitle}>
             <div className="space-y-4">
               <div className="flex h-7 w-full overflow-hidden rounded-lg bg-slate-800">
                 <div
                   className="flex items-center justify-center bg-indigo-500 text-xs font-semibold text-white transition-all"
                   style={{ width: `${output.equityWeight * 100}%` }}
                 >
-                  Equity {formatPercent(output.equityWeight, 1)}
+                  {t.wacc.equityLabel} {formatPercent(output.equityWeight, 1)}
                 </div>
                 <div
                   className="flex items-center justify-center bg-amber-500 text-xs font-semibold text-slate-950 transition-all"
                   style={{ width: `${output.debtWeight * 100}%` }}
                 >
-                  {output.debtWeight > 0.08 ? `Debt ${formatPercent(output.debtWeight, 1)}` : ''}
+                  {output.debtWeight > 0.08
+                    ? `${t.wacc.debtLabel} ${formatPercent(output.debtWeight, 1)}`
+                    : ''}
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-                  <div className="text-slate-400">D / E Ratio (Market Value)</div>
+                  <div className="text-slate-400">{t.wacc.deRatio}</div>
                   <div className="mt-1 font-mono text-base font-semibold text-slate-100">
                     {formatPercent(output.debtToEquityRatio, 2)}
                   </div>
                 </div>
                 <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-                  <div className="text-slate-400">Company Default Spread</div>
+                  <div className="text-slate-400">{t.wacc.companySpread}</div>
                   <div className="mt-1 font-mono text-base font-semibold text-amber-300">
                     {formatPercent(output.companyDefaultSpread, 2)} ({output.syntheticRating})
                   </div>
@@ -235,19 +237,18 @@ export const WaccView: React.FC = () => {
             </div>
           </SectionCard>
 
-          {/* Synthetic Rating Lookup Table */}
           <SectionCard
-            title={`Synthetic Rating Table (${input.firmSize === 'large' ? 'Large Cap' : 'Small Cap'})`}
-            subtitle="Illustrative baseline spreads. Highlighted row matches current Interest Coverage Ratio."
+            title={`${t.wacc.ratingTableTitle} (${input.firmSize === 'large' ? t.wacc.largeCap : t.wacc.smallCap})`}
+            subtitle={t.wacc.ratingTableSub}
           >
             <div className="max-h-80 overflow-y-auto">
               <table className="w-full text-right text-xs font-mono tabular-nums">
                 <thead className="sticky top-0 bg-slate-900">
                   <tr className="border-b border-slate-800 text-slate-400">
-                    <th className="py-2 text-left font-sans">Rating</th>
-                    <th className="py-2">Min Coverage</th>
-                    <th className="py-2">Max Coverage</th>
-                    <th className="py-2">Default Spread</th>
+                    <th className="py-2 text-left font-sans">{t.wacc.colRating}</th>
+                    <th className="py-2 font-sans">{t.wacc.colMinCov}</th>
+                    <th className="py-2 font-sans">{t.wacc.colMaxCov}</th>
+                    <th className="py-2 font-sans">{t.wacc.colSpread}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60">
