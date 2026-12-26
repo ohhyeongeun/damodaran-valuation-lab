@@ -13,6 +13,7 @@ import {
   DEFAULT_KRX_OPTION_INPUT,
   KOREA_ARCHETYPES,
 } from '../koreaLab';
+import { calculatePortfolio, PORTFOLIO_PRESETS } from '../portfolio';
 
 describe('Damodaran Valuation Engines', () => {
   it('FCFF Ginzu calculates 10 explicit years + terminal value accurately', () => {
@@ -145,5 +146,16 @@ describe('Damodaran Valuation Engines', () => {
     expect(out.payoffCurve.length).toBeGreaterThan(10);
     expect(out.priceMatrixPt).toHaveLength(5);
     expect(out.priceMatrixPt[0]).toHaveLength(5);
+  });
+
+  it('Portfolio analytics computes return, diversified volatility, Sharpe ratio, and VaR', () => {
+    const preset = PORTFOLIO_PRESETS[0].input;
+    const out = calculatePortfolio(preset);
+    expect(out.totalWeight).toBeCloseTo(1, 5);
+    expect(out.expectedReturn).toBeGreaterThan(preset.riskFreeRate);
+    expect(out.volatility).toBeLessThan(out.weightedAvgVolatility);
+    expect(out.diversificationBenefit).toBeGreaterThan(0);
+    expect(out.sharpeRatio).toBeGreaterThan(0);
+    expect(out.var99AnnualPct).toBeGreaterThan(out.var95AnnualPct);
   });
 });

@@ -4,6 +4,7 @@ export type ThemeMode = 'light' | 'dark';
 
 interface ThemeContextValue {
   theme: ThemeMode;
+  setTheme: (mode: ThemeMode) => void;
   toggleTheme: () => void;
 }
 
@@ -16,23 +17,26 @@ function detectInitialTheme(): ThemeMode {
   } catch {
     // ignore
   }
-  return 'light'; // Signature Toss clean light-first aesthetic
+  return 'light';
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
   theme: 'light',
+  setTheme: () => {},
   toggleTheme: () => {},
 });
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setTheme] = useState<ThemeMode>(detectInitialTheme);
+  const [theme, setThemeState] = useState<ThemeMode>(detectInitialTheme);
 
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
       root.classList.add('dark');
+      root.style.colorScheme = 'dark';
     } else {
       root.classList.remove('dark');
+      root.style.colorScheme = 'light';
     }
     try {
       localStorage.setItem(STORAGE_KEY, theme);
@@ -41,10 +45,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [theme]);
 
-  const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  const setTheme = (mode: ThemeMode) => setThemeState(mode);
+  const toggleTheme = () => setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );
