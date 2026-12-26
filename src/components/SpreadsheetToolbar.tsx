@@ -25,25 +25,25 @@ export const SpreadsheetToolbar: React.FC<SpreadsheetToolbarProps> = ({
 
   const labels = {
     en: {
-      xlsx: 'Export .xlsx',
-      ods: 'Export .ods',
-      copy: 'Copy for Google Sheets',
-      copied: 'Copied TSV!',
+      xlsx: '.xlsx',
+      ods: '.ods',
+      copy: 'Copy TSV',
+      copied: 'Copied!',
       official: officialLabel || 'Official .xls',
     },
     ko: {
-      xlsx: '.xlsx 내보내기',
-      ods: '.ods 내보내기',
-      copy: '구글 시트용 복사',
+      xlsx: '.xlsx 저장',
+      ods: '.ods 저장',
+      copy: '시트 복사',
       copied: '복사됨!',
-      official: officialLabel || '공식 원본 시트',
+      official: officialLabel || '공식 시트',
     },
     zh: {
       xlsx: '导出 .xlsx',
       ods: '导出 .ods',
-      copy: '复制(粘贴至表格)',
+      copy: '复制表格',
       copied: '已复制!',
-      official: officialLabel || '官方原版表格',
+      official: officialLabel || '官方表格',
     },
   }[lang];
 
@@ -65,23 +65,27 @@ export const SpreadsheetToolbar: React.FC<SpreadsheetToolbarProps> = ({
     <div className="flex flex-wrap items-center gap-1.5">
       <button
         onClick={() => exportWorkbook(filenameBase, getSheets(), 'xlsx')}
-        className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-2.5 py-1.5 text-xs font-medium text-emerald-300 transition hover:bg-emerald-900/50"
+        className="inline-flex items-center gap-1 rounded-xl bg-[#E8F3FF] px-3 py-2 text-[12px] font-semibold text-[#1B64DA] transition active:scale-[0.98] hover:bg-[#D4E7FF] dark:bg-[#3182F6]/20 dark:text-[#64A8FF] dark:hover:bg-[#3182F6]/30"
         title="Excel / Google Sheets (.xlsx)"
       >
         <Download className="h-3.5 w-3.5" /> {labels.xlsx}
       </button>
       <button
         onClick={() => exportWorkbook(filenameBase, getSheets(), 'ods')}
-        className="inline-flex items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-950/40 px-2.5 py-1.5 text-xs font-medium text-sky-300 transition hover:bg-sky-900/50"
+        className="inline-flex items-center gap-1 rounded-xl bg-[#E6F9F2] px-3 py-2 text-[12px] font-semibold text-[#008C5F] transition active:scale-[0.98] hover:bg-[#CEF3E6] dark:bg-[#00B87C]/20 dark:text-[#3EE0A8] dark:hover:bg-[#00B87C]/30"
         title="OpenDocument Spreadsheet / LibreOffice Calc (.ods)"
       >
         <Download className="h-3.5 w-3.5" /> {labels.ods}
       </button>
       <button
         onClick={handleCopy}
-        className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+        className="inline-flex items-center gap-1 rounded-xl bg-white px-3 py-2 text-[12px] font-semibold text-[#4E5968] shadow-toss transition active:scale-[0.98] hover:bg-[#F9FAFB] dark:bg-[#25272C] dark:text-[#D1D6DB] dark:hover:bg-[#2E3138]"
       >
-        {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+        {copied ? (
+          <Check className="h-3.5 w-3.5 text-[#00B87C]" />
+        ) : (
+          <Copy className="h-3.5 w-3.5 text-[#8B95A1]" />
+        )}
         {copied ? labels.copied : labels.copy}
       </button>
       {officialUrl && (
@@ -89,9 +93,9 @@ export const SpreadsheetToolbar: React.FC<SpreadsheetToolbarProps> = ({
           href={officialUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-950/40 px-2.5 py-1.5 text-xs font-medium text-indigo-300 transition hover:bg-indigo-900/50"
+          className="inline-flex items-center gap-1 rounded-xl bg-white px-3 py-2 text-[12px] font-semibold text-[#4E5968] shadow-toss transition active:scale-[0.98] hover:text-[#3182F6] dark:bg-[#25272C] dark:text-[#D1D6DB] dark:hover:text-[#64A8FF]"
         >
-          {labels.official} <ExternalLink className="h-3 w-3" />
+          {labels.official} <ExternalLink className="h-3 w-3 opacity-70" />
         </a>
       )}
     </div>

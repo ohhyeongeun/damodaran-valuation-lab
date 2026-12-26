@@ -5,9 +5,9 @@ import {
   calculateDdmFcfe,
 } from '../engine/ddmFcfe';
 import {
+  HeroBanner,
   NumberField,
   SectionCard,
-  StatCard,
   formatCurrency,
   formatNumber,
   formatPercent,
@@ -29,13 +29,20 @@ export const DdmFcfeView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-white">{t.ddm.title}</h2>
-          <p className="text-xs text-slate-400">
+          <h2 className="text-2xl font-extrabold tracking-tight text-[#191F28] dark:text-white">
+            {t.ddm.title}
+          </h2>
+          <p className="mt-1 text-[13px] text-[#6B7684] dark:text-[#9EA6B2]">
             {t.ddm.subtitlePrefix}
-            <code className="text-indigo-300">divginzu.xls</code> &amp;{' '}
-            <code className="text-indigo-300">fcfeginzu.xls</code>
+            <code className="rounded-md bg-[#E8F3FF] px-1.5 py-0.5 text-[12px] font-semibold text-[#1B64DA] dark:bg-[#3182F6]/20 dark:text-[#64A8FF]">
+              divginzu.xls
+            </code>{' '}
+            &amp;{' '}
+            <code className="rounded-md bg-[#E8F3FF] px-1.5 py-0.5 text-[12px] font-semibold text-[#1B64DA] dark:bg-[#3182F6]/20 dark:text-[#64A8FF]">
+              fcfeginzu.xls
+            </code>
             {t.ddm.subtitleSuffix}
           </p>
         </div>
@@ -61,7 +68,7 @@ export const DdmFcfeView: React.FC = () => {
           />
           <button
             onClick={() => setInput(DEFAULT_DDM_INPUT)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[12px] font-semibold text-[#4E5968] shadow-toss transition active:scale-[0.98] hover:bg-[#F9FAFB] dark:bg-[#25272C] dark:text-[#D1D6DB]"
           >
             <RotateCcw className="h-3.5 w-3.5" /> {t.app.resetDefaults}
           </button>
@@ -69,57 +76,55 @@ export const DdmFcfeView: React.FC = () => {
       </div>
 
       {output.error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-950/40 p-4 text-sm text-rose-200">
+        <div className="rounded-2xl bg-[#FFECEE] p-4 text-[13px] font-semibold text-[#D92B3A] dark:bg-[#F04452]/20 dark:text-[#FF7882]">
           {t.ddm.errorKeGrowth}
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label={t.ddm.kpiIntrinsic}
-          value={formatCurrency(output.intrinsicValuePerShare, 2)}
-          subtext={`${t.ddm.kpiMarketPrice}: ${formatCurrency(input.currentSharePrice, 2)}`}
-          accent="indigo"
-        />
-        <StatCard
-          label={t.ddm.kpiUpside}
-          value={`${output.upsidePercent >= 0 ? '+' : ''}${formatPercent(output.upsidePercent, 1)}`}
-          subtext={`${t.ddm.kpiImpliedPe}: ${formatNumber(output.impliedTrailingPe, 1)}x`}
-          accent={output.upsidePercent >= 0 ? 'emerald' : 'rose'}
-        />
-        <StatCard
-          label={t.ddm.kpiJustPe}
-          value={`${formatNumber(output.justifiedLeadingPe, 1)}x`}
-          subtext={t.ddm.kpiJustPeSub}
-          accent="amber"
-        />
-        <StatCard
-          label={t.ddm.kpiJustPbPs}
-          value={`${formatNumber(output.justifiedPb, 2)}x | ${formatNumber(output.justifiedPs, 2)}x`}
-          subtext={`ROE ${formatPercent(input.roe, 1)} / ${formatPercent(input.netMargin, 1)}`}
-          accent="slate"
-        />
-      </div>
+      <HeroBanner
+        eyebrow={t.ddm.kpiIntrinsic}
+        primaryValue={formatCurrency(output.intrinsicValuePerShare, 2)}
+        badgeText={`${output.upsidePercent >= 0 ? '+' : ''}${formatPercent(output.upsidePercent, 1)}`}
+        badgeTone={output.upsidePercent >= 0 ? 'green' : 'red'}
+        description={`${t.ddm.kpiMarketPrice}: ${formatCurrency(input.currentSharePrice, 2)} · ${t.ddm.kpiImpliedPe}: ${formatNumber(output.impliedTrailingPe, 1)}x`}
+        secondaryMetrics={[
+          {
+            label: t.ddm.kpiJustPe,
+            value: `${formatNumber(output.justifiedLeadingPe, 1)}x`,
+            subtext: t.ddm.kpiJustPeSub,
+          },
+          {
+            label: 'Justified P/B',
+            value: `${formatNumber(output.justifiedPb, 2)}x`,
+            subtext: `ROE ${formatPercent(input.roe, 1)}`,
+          },
+          {
+            label: 'Justified P/S',
+            value: `${formatNumber(output.justifiedPs, 2)}x`,
+            subtext: `${t.ddm.netMargin} ${formatPercent(input.netMargin, 1)}`,
+          },
+        ]}
+      />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="xl:col-span-5">
           <SectionCard title={t.ddm.secInputsTitle}>
-            <div className="mb-4 flex gap-2">
+            <div className="mb-4 flex gap-1.5 rounded-2xl bg-[#F2F4F6] p-1 dark:bg-[#25272C]">
               {(['two-stage', 'h-model'] as const).map((m) => (
                 <button
                   key={m}
                   onClick={() => setField('modelType', m)}
-                  className={`flex-1 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                  className={`flex-1 rounded-xl px-3 py-2 text-[12px] font-bold transition ${
                     input.modelType === m
-                      ? 'border-indigo-500 bg-indigo-500/20 text-indigo-200'
-                      : 'border-slate-700 bg-slate-800/50 text-slate-400 hover:text-slate-200'
+                      ? 'bg-white text-[#3182F6] shadow-sm dark:bg-[#3182F6] dark:text-white'
+                      : 'text-[#6B7684] hover:text-[#191F28] dark:text-[#9EA6B2]'
                   }`}
                 >
                   {m === 'two-stage' ? t.ddm.twoStage : t.ddm.hModel}
                 </button>
               ))}
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3.5">
               <NumberField
                 label={t.ddm.curEps}
                 value={input.currentEps}
@@ -199,40 +204,47 @@ export const DdmFcfeView: React.FC = () => {
         <div className="xl:col-span-7">
           <SectionCard
             title={t.ddm.tableTitle}
-            subtitle={`${t.ddm.tableSub}: ${formatCurrency(output.pvHighGrowth, 2)} | ${formatCurrency(output.pvTerminalValue, 2)}`}
+            subtitle={`${t.ddm.tableSub}: ${formatCurrency(output.pvHighGrowth, 2)} · ${formatCurrency(output.pvTerminalValue, 2)}`}
           >
             <div className="overflow-x-auto">
-              <table className="w-full text-right text-xs font-mono tabular-nums">
+              <table className="w-full text-right text-[12px] tabular-nums">
                 <thead>
-                  <tr className="border-b border-slate-800 text-slate-400">
-                    <th className="py-2 text-left font-sans">{t.ddm.colYear}</th>
-                    <th className="px-2 py-2 font-sans">{t.ddm.colEps}</th>
-                    <th className="px-2 py-2 font-sans text-indigo-300">{t.ddm.colCf}</th>
-                    <th className="pl-2 py-2 font-sans text-emerald-300">{t.ddm.colPv}</th>
+                  <tr className="border-b border-[#E5E8EB] text-[#8B95A1] dark:border-white/10">
+                    <th className="py-2.5 text-left font-semibold">{t.ddm.colYear}</th>
+                    <th className="px-2 py-2.5 font-semibold">{t.ddm.colEps}</th>
+                    <th className="px-2 py-2.5 font-semibold text-[#3182F6]">{t.ddm.colCf}</th>
+                    <th className="pl-2 py-2.5 font-semibold text-[#008C5F] dark:text-[#3EE0A8]">
+                      {t.ddm.colPv}
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
+                <tbody className="divide-y divide-[#F2F4F6] dark:divide-white/5">
                   {output.rows.map((r) => (
-                    <tr key={r.year} className="hover:bg-slate-800/30">
-                      <td className="py-2 text-left font-sans text-slate-300">
+                    <tr
+                      key={r.year}
+                      className="transition-colors hover:bg-[#F9FAFB] dark:hover:bg-white/5"
+                    >
+                      <td className="py-2.5 text-left font-semibold text-[#4E5968] dark:text-[#D1D6DB]">
                         {formatYearLabel(r.year)}
                       </td>
-                      <td className="px-2 py-2">{formatCurrency(r.eps, 2)}</td>
-                      <td className="px-2 py-2 text-indigo-300">
+                      <td className="px-2 py-2.5">{formatCurrency(r.eps, 2)}</td>
+                      <td className="px-2 py-2.5 font-bold text-[#1B64DA] dark:text-[#64A8FF]">
                         {formatCurrency(r.cashFlowPerShare, 2)}
                       </td>
-                      <td className="pl-2 py-2 text-emerald-300">
+                      <td className="pl-2 py-2.5 font-bold text-[#008C5F] dark:text-[#3EE0A8]">
                         {formatCurrency(r.pvCashFlow, 2)}
                       </td>
                     </tr>
                   ))}
-                  <tr className="bg-indigo-950/30 font-semibold">
-                    <td className="py-2 text-left font-sans text-indigo-200">{t.ddm.termValue}</td>
-                    <td className="px-2 py-2">—</td>
-                    <td className="px-2 py-2 text-indigo-200">
+                  <tr className="bg-[#E8F3FF]/60 font-bold dark:bg-[#3182F6]/15">
+                    <td className="rounded-l-xl py-2.5 pl-2 text-left text-[#1B64DA] dark:text-[#64A8FF]">
+                      {t.ddm.termValue}
+                    </td>
+                    <td className="px-2 py-2.5">—</td>
+                    <td className="px-2 py-2.5 text-[#1B64DA] dark:text-[#64A8FF]">
                       {formatCurrency(output.terminalValue, 2)}
                     </td>
-                    <td className="pl-2 py-2 text-emerald-200">
+                    <td className="rounded-r-xl pl-2 pr-2 py-2.5 text-[#008C5F] dark:text-[#3EE0A8]">
                       {formatCurrency(output.pvTerminalValue, 2)}
                     </td>
                   </tr>

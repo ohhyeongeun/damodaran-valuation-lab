@@ -7,9 +7,9 @@ import {
   calculateWacc,
 } from '../engine/wacc';
 import {
+  HeroBanner,
   NumberField,
   SectionCard,
-  StatCard,
   formatCurrency,
   formatNumber,
   formatPercent,
@@ -30,13 +30,20 @@ export const WaccView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-white">{t.wacc.title}</h2>
-          <p className="text-xs text-slate-400">
+          <h2 className="text-2xl font-extrabold tracking-tight text-[#191F28] dark:text-white">
+            {t.wacc.title}
+          </h2>
+          <p className="mt-1 text-[13px] text-[#6B7684] dark:text-[#9EA6B2]">
             {t.wacc.subtitlePrefix}
-            <code className="text-indigo-300">wacccalc.xls</code> &amp;{' '}
-            <code className="text-indigo-300">ratings.xls</code>
+            <code className="rounded-md bg-[#E8F3FF] px-1.5 py-0.5 text-[12px] font-semibold text-[#1B64DA] dark:bg-[#3182F6]/20 dark:text-[#64A8FF]">
+              wacccalc.xls
+            </code>{' '}
+            &amp;{' '}
+            <code className="rounded-md bg-[#E8F3FF] px-1.5 py-0.5 text-[12px] font-semibold text-[#1B64DA] dark:bg-[#3182F6]/20 dark:text-[#64A8FF]">
+              ratings.xls
+            </code>
             {t.wacc.subtitleSuffix}
           </p>
         </div>
@@ -69,44 +76,42 @@ export const WaccView: React.FC = () => {
           />
           <button
             onClick={() => setInput(DEFAULT_WACC_INPUT)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[12px] font-semibold text-[#4E5968] shadow-toss transition active:scale-[0.98] hover:bg-[#F9FAFB] dark:bg-[#25272C] dark:text-[#D1D6DB]"
           >
             <RotateCcw className="h-3.5 w-3.5" /> {t.app.resetDefaults}
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label={t.wacc.kpiWacc}
-          value={formatPercent(output.wacc, 2)}
-          subtext={`${t.wacc.equityLabel} ${formatPercent(output.equityWeight, 1)} / ${t.wacc.debtLabel} ${formatPercent(output.debtWeight, 1)}`}
-          accent="indigo"
-        />
-        <StatCard
-          label={t.wacc.kpiKe}
-          value={formatPercent(output.costOfEquity, 2)}
-          subtext={`${t.wacc.kpiLeveredBeta}: ${formatNumber(output.leveredBeta, 2)}`}
-          accent="emerald"
-        />
-        <StatCard
-          label={t.wacc.kpiKdAfter}
-          value={formatPercent(output.afterTaxCostOfDebt, 2)}
-          subtext={`${t.wacc.kpiPreTax}: ${formatPercent(output.preTaxCostOfDebt, 2)} (${output.syntheticRating})`}
-          accent="amber"
-        />
-        <StatCard
-          label={t.wacc.kpiMvDebt}
-          value={formatCurrency(output.marketValueDebt, 0) + 'M'}
-          subtext={`${t.wacc.kpiCoverage}: ${formatNumber(output.interestCoverageRatio, 2)}x`}
-          accent="slate"
-        />
-      </div>
+      <HeroBanner
+        eyebrow={t.wacc.kpiWacc}
+        primaryValue={formatPercent(output.wacc, 2)}
+        badgeText={`Rating ${output.syntheticRating}`}
+        badgeTone="blue"
+        description={`${t.wacc.equityLabel} ${formatPercent(output.equityWeight, 1)} · ${t.wacc.debtLabel} ${formatPercent(output.debtWeight, 1)}`}
+        secondaryMetrics={[
+          {
+            label: t.wacc.kpiKe,
+            value: formatPercent(output.costOfEquity, 2),
+            subtext: `${t.wacc.kpiLeveredBeta}: ${formatNumber(output.leveredBeta, 2)}`,
+          },
+          {
+            label: t.wacc.kpiKdAfter,
+            value: formatPercent(output.afterTaxCostOfDebt, 2),
+            subtext: `${t.wacc.kpiPreTax}: ${formatPercent(output.preTaxCostOfDebt, 2)}`,
+          },
+          {
+            label: t.wacc.kpiMvDebt,
+            value: formatCurrency(output.marketValueDebt, 0) + 'M',
+            subtext: `${t.wacc.kpiCoverage}: ${formatNumber(output.interestCoverageRatio, 2)}x`,
+          },
+        ]}
+      />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="space-y-5 xl:col-span-5">
           <SectionCard title={t.wacc.secKeTitle}>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3.5">
               <NumberField
                 label={t.wacc.rf}
                 value={input.riskFreeRate}
@@ -152,22 +157,22 @@ export const WaccView: React.FC = () => {
           </SectionCard>
 
           <SectionCard title={t.wacc.secDebtTitle}>
-            <div className="mb-3 flex gap-2">
+            <div className="mb-4 flex gap-1.5 rounded-2xl bg-[#F2F4F6] p-1 dark:bg-[#25272C]">
               {(['large', 'small'] as const).map((sz) => (
                 <button
                   key={sz}
                   onClick={() => setField('firmSize', sz)}
-                  className={`flex-1 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                  className={`flex-1 rounded-xl px-3 py-2 text-[12px] font-bold transition ${
                     input.firmSize === sz
-                      ? 'border-indigo-500 bg-indigo-500/20 text-indigo-200'
-                      : 'border-slate-700 bg-slate-800/50 text-slate-400 hover:text-slate-200'
+                      ? 'bg-white text-[#3182F6] shadow-sm dark:bg-[#3182F6] dark:text-white'
+                      : 'text-[#6B7684] hover:text-[#191F28] dark:text-[#9EA6B2]'
                   }`}
                 >
                   {sz === 'large' ? t.wacc.largeCap : t.wacc.smallCap}
                 </button>
               ))}
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3.5">
               <NumberField
                 label={t.wacc.bookDebt}
                 value={input.bookValueDebt}
@@ -205,17 +210,17 @@ export const WaccView: React.FC = () => {
                 step={0.1}
               />
               <div className="flex flex-col justify-end">
-                <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+                <label className="flex cursor-pointer items-center gap-2 text-[12px] font-semibold text-[#4E5968] dark:text-[#B0B8C1]">
                   <input
                     type="checkbox"
                     checked={input.useCustomSpread}
                     onChange={(e) => setField('useCustomSpread', e.target.checked)}
-                    className="rounded border-slate-600 bg-slate-900 text-indigo-500"
+                    className="h-4 w-4 rounded accent-[#3182F6]"
                   />
                   {t.wacc.overrideSpread}
                 </label>
                 {input.useCustomSpread && (
-                  <div className="mt-1.5">
+                  <div className="mt-2">
                     <NumberField
                       label={t.wacc.customSpread}
                       value={input.customDefaultSpread}
@@ -233,15 +238,15 @@ export const WaccView: React.FC = () => {
         <div className="space-y-6 xl:col-span-7">
           <SectionCard title={t.wacc.secCapStructTitle}>
             <div className="space-y-4">
-              <div className="flex h-7 w-full overflow-hidden rounded-lg bg-slate-800">
+              <div className="flex h-9 w-full overflow-hidden rounded-2xl bg-[#F2F4F6] dark:bg-[#25272C]">
                 <div
-                  className="flex items-center justify-center bg-indigo-500 text-xs font-semibold text-white transition-all"
+                  className="flex items-center justify-center bg-[#3182F6] text-[12px] font-bold text-white transition-all duration-300"
                   style={{ width: `${output.equityWeight * 100}%` }}
                 >
                   {t.wacc.equityLabel} {formatPercent(output.equityWeight, 1)}
                 </div>
                 <div
-                  className="flex items-center justify-center bg-amber-500 text-xs font-semibold text-slate-950 transition-all"
+                  className="flex items-center justify-center bg-[#00B87C] text-[12px] font-bold text-white transition-all duration-300"
                   style={{ width: `${output.debtWeight * 100}%` }}
                 >
                   {output.debtWeight > 0.08
@@ -249,16 +254,20 @@ export const WaccView: React.FC = () => {
                     : ''}
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-                  <div className="text-slate-400">{t.wacc.deRatio}</div>
-                  <div className="mt-1 font-mono text-base font-semibold text-slate-100">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-2xl bg-[#F2F4F6] p-4 dark:bg-[#25272C]">
+                  <div className="text-[12px] font-medium text-[#6B7684] dark:text-[#9EA6B2]">
+                    {t.wacc.deRatio}
+                  </div>
+                  <div className="mt-1 text-lg font-extrabold tabular-nums text-[#191F28] dark:text-white">
                     {formatPercent(output.debtToEquityRatio, 2)}
                   </div>
                 </div>
-                <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-                  <div className="text-slate-400">{t.wacc.companySpread}</div>
-                  <div className="mt-1 font-mono text-base font-semibold text-amber-300">
+                <div className="rounded-2xl bg-[#F2F4F6] p-4 dark:bg-[#25272C]">
+                  <div className="text-[12px] font-medium text-[#6B7684] dark:text-[#9EA6B2]">
+                    {t.wacc.companySpread}
+                  </div>
+                  <div className="mt-1 text-lg font-extrabold tabular-nums text-[#1B64DA] dark:text-[#64A8FF]">
                     {formatPercent(output.companyDefaultSpread, 2)} ({output.syntheticRating})
                   </div>
                 </div>
@@ -271,16 +280,16 @@ export const WaccView: React.FC = () => {
             subtitle={t.wacc.ratingTableSub}
           >
             <div className="max-h-80 overflow-y-auto">
-              <table className="w-full text-right text-xs font-mono tabular-nums">
-                <thead className="sticky top-0 bg-slate-900">
-                  <tr className="border-b border-slate-800 text-slate-400">
-                    <th className="py-2 text-left font-sans">{t.wacc.colRating}</th>
-                    <th className="py-2 font-sans">{t.wacc.colMinCov}</th>
-                    <th className="py-2 font-sans">{t.wacc.colMaxCov}</th>
-                    <th className="py-2 font-sans">{t.wacc.colSpread}</th>
+              <table className="w-full text-right text-[12px] tabular-nums">
+                <thead className="sticky top-0 bg-white dark:bg-[#1B1D21]">
+                  <tr className="border-b border-[#E5E8EB] text-[#8B95A1] dark:border-white/10">
+                    <th className="py-2.5 text-left font-semibold">{t.wacc.colRating}</th>
+                    <th className="py-2.5 font-semibold">{t.wacc.colMinCov}</th>
+                    <th className="py-2.5 font-semibold">{t.wacc.colMaxCov}</th>
+                    <th className="py-2.5 font-semibold">{t.wacc.colSpread}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
+                <tbody className="divide-y divide-[#F2F4F6] dark:divide-white/5">
                   {activeTable.map((band) => {
                     const isMatch = band.rating === output.syntheticRating;
                     return (
@@ -288,18 +297,18 @@ export const WaccView: React.FC = () => {
                         key={band.rating}
                         className={
                           isMatch
-                            ? 'bg-indigo-600/25 font-semibold text-indigo-200'
-                            : 'text-slate-300 hover:bg-slate-800/30'
+                            ? 'bg-[#E8F3FF] font-bold text-[#1B64DA] dark:bg-[#3182F6]/20 dark:text-[#64A8FF]'
+                            : 'text-[#4E5968] hover:bg-[#F9FAFB] dark:text-[#D1D6DB] dark:hover:bg-white/5'
                         }
                       >
-                        <td className="py-1.5 text-left font-sans">{band.rating}</td>
-                        <td className="py-1.5">
+                        <td className="py-2 pl-2 text-left">{band.rating}</td>
+                        <td className="py-2">
                           {Number.isFinite(band.minCoverage) ? `${band.minCoverage.toFixed(2)}x` : '−∞'}
                         </td>
-                        <td className="py-1.5">
+                        <td className="py-2">
                           {Number.isFinite(band.maxCoverage) ? `${band.maxCoverage.toFixed(2)}x` : '+∞'}
                         </td>
-                        <td className="py-1.5">{formatPercent(band.spread, 2)}</td>
+                        <td className="py-2 pr-2">{formatPercent(band.spread, 2)}</td>
                       </tr>
                     );
                   })}

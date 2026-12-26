@@ -6,9 +6,9 @@ import {
   calculateOptionValuation,
 } from '../engine/options';
 import {
+  HeroBanner,
   NumberField,
   SectionCard,
-  StatCard,
   formatCurrency,
   formatNumber,
   formatPercent,
@@ -25,12 +25,19 @@ export const OptionsView: React.FC = () => {
 
   const switchMode = (mode: OptionMode) => setInput(DEFAULT_OPTION_INPUTS[mode]);
 
+  const primaryVal =
+    input.mode === 'employee' && input.applyDilutionAdjustment
+      ? output.dilutedCallValue
+      : output.callValue;
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-white">{t.options.title}</h2>
-          <p className="text-xs text-slate-400">{meta.desc}</p>
+          <h2 className="text-2xl font-extrabold tracking-tight text-[#191F28] dark:text-white">
+            {t.options.title}
+          </h2>
+          <p className="mt-1 text-[13px] text-[#6B7684] dark:text-[#9EA6B2]">{meta.desc}</p>
         </div>
         <SpreadsheetToolbar
           filenameBase={`damodaran-options-${input.mode}`}
@@ -68,16 +75,16 @@ export const OptionsView: React.FC = () => {
         />
       </div>
 
-      {/* Mode Tabs */}
-      <div className="flex flex-wrap gap-2">
+      {/* Toss Mode Pill Switcher */}
+      <div className="inline-flex flex-wrap gap-1.5 rounded-2xl bg-white p-1.5 shadow-toss dark:bg-[#1B1D21]">
         {(['employee', 'patent', 'distressed'] as OptionMode[]).map((m) => (
           <button
             key={m}
             onClick={() => switchMode(m)}
-            className={`rounded-lg border px-3.5 py-2 text-xs font-medium transition ${
+            className={`rounded-xl px-4 py-2 text-[12px] font-bold transition active:scale-[0.98] ${
               input.mode === m
-                ? 'border-indigo-500 bg-indigo-500/20 text-indigo-200'
-                : 'border-slate-700 bg-slate-900/70 text-slate-400 hover:text-slate-200'
+                ? 'bg-[#3182F6] text-white shadow-sm'
+                : 'text-[#6B7684] hover:text-[#191F28] dark:text-[#9EA6B2] dark:hover:text-white'
             }`}
           >
             {t.options.modes[m].title}
@@ -85,66 +92,53 @@ export const OptionsView: React.FC = () => {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label={
-            input.mode === 'distressed'
-              ? t.options.kpiEquityCall
-              : input.mode === 'patent'
-              ? t.options.kpiPatentVal
-              : t.options.kpiCallPerOpt
-          }
-          value={
-            formatCurrency(
-              input.mode === 'employee' && input.applyDilutionAdjustment
-                ? output.dilutedCallValue
-                : output.callValue,
-              2
-            ) + unitSuffix
-          }
-          subtext={`${t.options.kpiIntrinsic}: ${formatCurrency(output.intrinsicCall, 2)}${unitSuffix} | ${t.options.kpiTimeVal}: ${formatCurrency(output.timeValueCall, 2)}${unitSuffix}`}
-          accent="indigo"
-        />
-        {input.mode === 'employee' ? (
-          <StatCard
-            label={t.options.kpiTotalOptVal}
-            value={formatCurrency(output.totalOptionValue, 1) + 'M'}
-            subtext={`${t.options.kpiTotalOptSub} (${input.optionsOutstanding}M)`}
-            accent="amber"
-          />
-        ) : input.mode === 'distressed' ? (
-          <StatCard
-            label={t.options.kpiImpliedDebt}
-            value={formatCurrency(output.impliedDebtValue, 1) + 'M'}
-            subtext={`${t.options.kpiImpliedYtm}: ${formatPercent(output.impliedYieldToMaturity, 2)}`}
-            accent="amber"
-          />
-        ) : (
-          <StatCard
-            label={t.options.kpiStaticNpv}
-            value={formatCurrency(input.underlyingValue - input.strikePrice, 1) + 'M'}
-            subtext={t.options.kpiStaticNpvSub}
-            accent="amber"
-          />
-        )}
-        <StatCard
-          label={t.options.kpiPutVal}
-          value={formatCurrency(output.putValue, 2) + unitSuffix}
-          subtext={`d1 = ${formatNumber(output.d1, 3)} | d2 = ${formatNumber(output.d2, 3)}`}
-          accent="slate"
-        />
-        <StatCard
-          label={t.options.kpiDelta}
-          value={formatNumber(output.deltaCall, 4)}
-          subtext={`N(d1)=${formatNumber(output.nd1, 3)} | N(d2)=${formatNumber(output.nd2, 3)}`}
-          accent="emerald"
-        />
-      </div>
+      <HeroBanner
+        eyebrow={
+          input.mode === 'distressed'
+            ? t.options.kpiEquityCall
+            : input.mode === 'patent'
+            ? t.options.kpiPatentVal
+            : t.options.kpiCallPerOpt
+        }
+        primaryValue={formatCurrency(primaryVal, 2) + unitSuffix}
+        badgeText={`Δ ${formatNumber(output.deltaCall, 3)}`}
+        badgeTone="blue"
+        description={`${t.options.kpiIntrinsic}: ${formatCurrency(output.intrinsicCall, 2)}${unitSuffix} · ${t.options.kpiTimeVal}: ${formatCurrency(output.timeValueCall, 2)}${unitSuffix}`}
+        secondaryMetrics={[
+          input.mode === 'employee'
+            ? {
+                label: t.options.kpiTotalOptVal,
+                value: formatCurrency(output.totalOptionValue, 1) + 'M',
+                subtext: `${t.options.kpiTotalOptSub} (${input.optionsOutstanding}M)`,
+              }
+            : input.mode === 'distressed'
+            ? {
+                label: t.options.kpiImpliedDebt,
+                value: formatCurrency(output.impliedDebtValue, 1) + 'M',
+                subtext: `${t.options.kpiImpliedYtm}: ${formatPercent(output.impliedYieldToMaturity, 2)}`,
+              }
+            : {
+                label: t.options.kpiStaticNpv,
+                value: formatCurrency(input.underlyingValue - input.strikePrice, 1) + 'M',
+                subtext: t.options.kpiStaticNpvSub,
+              },
+          {
+            label: t.options.kpiPutVal,
+            value: formatCurrency(output.putValue, 2) + unitSuffix,
+            subtext: `d1=${formatNumber(output.d1, 2)} · d2=${formatNumber(output.d2, 2)}`,
+          },
+          {
+            label: 'N(d1) / N(d2)',
+            value: formatPercent(output.nd1, 1),
+            subtext: `N(d2): ${formatPercent(output.nd2, 1)}`,
+          },
+        ]}
+      />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="xl:col-span-5">
           <SectionCard title={t.options.secParamsTitle}>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3.5">
               <NumberField
                 label={meta.sLabel}
                 value={input.underlyingValue}
@@ -202,14 +196,14 @@ export const OptionsView: React.FC = () => {
                     onChange={(v) => setInput((p) => ({ ...p, optionsOutstanding: v }))}
                     step={1}
                   />
-                  <label className="col-span-2 mt-1 flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+                  <label className="col-span-2 mt-1 flex cursor-pointer items-center gap-2 text-[12px] font-semibold text-[#4E5968] dark:text-[#B0B8C1]">
                     <input
                       type="checkbox"
                       checked={input.applyDilutionAdjustment}
                       onChange={(e) =>
                         setInput((p) => ({ ...p, applyDilutionAdjustment: e.target.checked }))
                       }
-                      className="rounded border-slate-600 bg-slate-900 text-indigo-500"
+                      className="h-4 w-4 rounded accent-[#3182F6]"
                     />
                     {t.options.applyDilution}
                   </label>
@@ -221,7 +215,7 @@ export const OptionsView: React.FC = () => {
 
         <div className="xl:col-span-7">
           <SectionCard title={t.options.secGreeksTitle}>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
               {[
                 { name: 'Delta (Δ)', val: formatNumber(output.deltaCall, 4), desc: t.options.greeks.delta },
                 { name: 'Gamma (Γ)', val: formatNumber(output.gamma, 5), desc: t.options.greeks.gamma },
@@ -232,13 +226,15 @@ export const OptionsView: React.FC = () => {
               ].map((g) => (
                 <div
                   key={g.name}
-                  className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5"
+                  className="rounded-2xl bg-[#F2F4F6] p-4 dark:bg-[#25272C]"
                 >
-                  <div className="text-xs text-slate-400">{g.name}</div>
-                  <div className="mt-1 font-mono text-lg font-semibold text-slate-100">
+                  <div className="text-[12px] font-semibold text-[#6B7684] dark:text-[#9EA6B2]">
+                    {g.name}
+                  </div>
+                  <div className="mt-1.5 text-xl font-extrabold tabular-nums text-[#191F28] dark:text-white">
                     {g.val}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-slate-500">{g.desc}</div>
+                  <div className="mt-1 text-[11px] text-[#8B95A1]">{g.desc}</div>
                 </div>
               ))}
             </div>

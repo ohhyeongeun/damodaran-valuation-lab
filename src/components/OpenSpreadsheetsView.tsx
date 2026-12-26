@@ -44,20 +44,20 @@ export const OpenSpreadsheetsView: React.FC<OpenSpreadsheetsViewProps> = ({
         'Direct links to Prof. Damodaran’s official NYU Stern spreadsheets + 100% local browser reader for .xlsx, .xls, .ods, and .csv files.',
       uploadTitle: 'Local Open Spreadsheet Reader & Auto-Mapper',
       uploadSub:
-        'Drop any .xlsx, .xls, .ods (LibreOffice), or .csv file — including Damodaran’s official spreadsheets. Processed 100% locally in your browser (zero server upload).',
+        'Drop any .xlsx, .xls, .ods (LibreOffice), or .csv file — including Damodaran’s official spreadsheets. Processed 100% locally in your browser.',
       dropCta: 'Click to select or drop a spreadsheet (.xlsx, .xls, .ods, .csv)',
       detectedTitle: 'Auto-Detected Valuation Inputs',
       applyBtn: 'Apply Detected Inputs to FCFF Ginzu',
-      appliedMsg: 'Applied to FCFF Ginzu! Switching tab...',
+      appliedMsg: 'Applied to FCFF Ginzu!',
       noMetrics:
         'No standard Damodaran input labels auto-detected in the first 80 rows — you can still inspect all sheets below.',
       showingRows: 'Showing up to 60 rows × 14 columns',
       catalogTitle: 'Official Damodaran Open Spreadsheets (NYU Stern)',
       catalogSub:
-        'Direct links to pages.stern.nyu.edu/~adamodar/pc/. Download directly from NYU Stern, then open in Excel, LibreOffice Calc, Google Sheets, or drop above.',
+        'Direct links to pages.stern.nyu.edu/~adamodar/pc/. Download from NYU Stern, open in Excel / LibreOffice / Google Sheets, or drop above.',
       downloadOfficial: 'Download Official',
       openInApp: 'Open Web Model',
-      allPageLink: 'Browse Full Official Index (spreadsh.htm)',
+      allPageLink: 'Full Official Index',
       cats: {
         all: 'All',
         dcf: 'FCFF / DCF',
@@ -87,7 +87,7 @@ export const OpenSpreadsheetsView: React.FC<OpenSpreadsheetsViewProps> = ({
         'pages.stern.nyu.edu/~adamodar/pc/ 원본 파일 직접 링크입니다. 공식 파일을 내려받아 Excel, LibreOffice Calc, Google Sheets에서 열거나 위 뷰어에 드롭해 확인하세요.',
       downloadOfficial: '공식 시트 다운로드',
       openInApp: '웹 모델 열기',
-      allPageLink: 'NYU Stern 전체 공식 목록 보기 (spreadsh.htm)',
+      allPageLink: '공식 전체 목록',
       cats: {
         all: '전체',
         dcf: 'FCFF / DCF',
@@ -116,7 +116,7 @@ export const OpenSpreadsheetsView: React.FC<OpenSpreadsheetsViewProps> = ({
         '直连 pages.stern.nyu.edu/~adamodar/pc/ 官方文件。下载后可在 Excel、LibreOffice Calc、Google Sheets 中打开，或拖入上方本地查看器。',
       downloadOfficial: '下载官方表格',
       openInApp: '打开网页模型',
-      allPageLink: '浏览 NYU Stern 完整官方索引 (spreadsh.htm)',
+      allPageLink: '官方完整索引',
       cats: {
         all: '全部',
         dcf: 'FCFF / DCF',
@@ -193,22 +193,24 @@ export const OpenSpreadsheetsView: React.FC<OpenSpreadsheetsViewProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-white">{copy.title}</h2>
-          <p className="text-xs text-slate-400">{copy.subtitle}</p>
+          <h2 className="text-2xl font-extrabold tracking-tight text-[#191F28] dark:text-white">
+            {copy.title}
+          </h2>
+          <p className="mt-1 text-[13px] text-[#6B7684] dark:text-[#9EA6B2]">{copy.subtitle}</p>
         </div>
         <a
           href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/spreadsh.htm"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/40 bg-indigo-950/40 px-3 py-1.5 text-xs font-medium text-indigo-300 transition hover:bg-indigo-900/50"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#E8F3FF] px-3.5 py-2 text-[12px] font-bold text-[#1B64DA] transition active:scale-[0.98] hover:bg-[#D4E7FF] dark:bg-[#3182F6]/20 dark:text-[#64A8FF]"
         >
           {copy.allPageLink} <ExternalLink className="h-3.5 w-3.5" />
         </a>
       </div>
 
-      {/* Section A: Local Spreadsheet Reader & Auto-Mapper */}
+      {/* Section A: Local Spreadsheet Reader */}
       <SectionCard title={copy.uploadTitle} subtitle={copy.uploadSub}>
         <div
           onDragOver={(e) => e.preventDefault()}
@@ -218,11 +220,13 @@ export const OpenSpreadsheetsView: React.FC<OpenSpreadsheetsViewProps> = ({
             if (f) handleFile(f);
           }}
           onClick={() => fileInputRef.current?.click()}
-          className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-700 bg-slate-950/50 px-6 py-8 text-center transition hover:border-indigo-500/70 hover:bg-slate-900/70"
+          className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D1D6DB] bg-[#F9FAFB] px-6 py-9 text-center transition hover:border-[#3182F6] hover:bg-[#E8F3FF]/40 dark:border-white/15 dark:bg-[#25272C]/70 dark:hover:border-[#3182F6]"
         >
-          <Upload className="h-7 w-7 text-indigo-400" />
-          <p className="mt-2 text-sm font-medium text-slate-200">{copy.dropCta}</p>
-          <p className="mt-1 text-xs text-slate-500">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8F3FF] text-[#3182F6] dark:bg-[#3182F6]/20">
+            <Upload className="h-6 w-6" />
+          </div>
+          <p className="mt-3 text-[14px] font-bold text-[#191F28] dark:text-white">{copy.dropCta}</p>
+          <p className="mt-1 text-[12px] text-[#8B95A1]">
             SheetJS · Excel (.xlsx / .xls) · OpenDocument (.ods) · CSV
           </p>
           <input
@@ -238,26 +242,28 @@ export const OpenSpreadsheetsView: React.FC<OpenSpreadsheetsViewProps> = ({
         </div>
 
         {error && (
-          <div className="mt-4 rounded-lg border border-rose-500/40 bg-rose-950/40 p-3 text-xs text-rose-200">
+          <div className="mt-4 rounded-2xl bg-[#FFECEE] p-3.5 text-[12px] font-semibold text-[#D92B3A]">
             {error}
           </div>
         )}
 
         {parsed && (
           <div className="mt-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-              <div className="flex items-center gap-2">
-                <FileSpreadsheet className="h-4 w-4 text-emerald-400" />
-                <span className="text-sm font-semibold text-white">{parsed.fileName}</span>
-                <span className="text-xs text-slate-400">
-                  ({parsed.sheetNames.length} sheets)
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#F2F4F6] p-4 dark:bg-[#25272C]">
+              <div className="flex items-center gap-2.5">
+                <FileSpreadsheet className="h-5 w-5 text-[#00B87C]" />
+                <span className="text-[14px] font-bold text-[#191F28] dark:text-white">
+                  {parsed.fileName}
+                </span>
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#6B7684] dark:bg-white/10 dark:text-[#9EA6B2]">
+                  {parsed.sheetNames.length} sheets
                 </span>
               </div>
 
               {parsed.detectedMetrics.length > 0 && (
                 <button
                   onClick={handleApplyDetected}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-indigo-500"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#3182F6] px-4 py-2 text-[12px] font-bold text-white shadow-sm transition active:scale-[0.98] hover:bg-[#1B64DA]"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   {appliedBanner ? copy.appliedMsg : copy.applyBtn}
@@ -265,64 +271,66 @@ export const OpenSpreadsheetsView: React.FC<OpenSpreadsheetsViewProps> = ({
               )}
             </div>
 
-            {/* Auto-detected metrics */}
             {parsed.detectedMetrics.length > 0 ? (
-              <div className="rounded-xl border border-indigo-500/30 bg-indigo-950/20 p-3.5">
-                <div className="mb-2 text-xs font-semibold text-indigo-300">
+              <div className="rounded-2xl bg-[#E8F3FF]/60 p-4 dark:bg-[#3182F6]/15">
+                <div className="mb-2.5 text-[12px] font-bold text-[#1B64DA] dark:text-[#64A8FF]">
                   {copy.detectedTitle} ({parsed.detectedMetrics.length})
                 </div>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
                   {parsed.detectedMetrics.map((m) => (
                     <div
                       key={m.key}
-                      className="rounded-lg border border-slate-800 bg-slate-950/70 p-2 text-xs"
+                      className="rounded-xl bg-white p-3 shadow-sm dark:bg-[#1B1D21]"
                     >
-                      <div className="truncate text-[11px] text-slate-400">{m.label}</div>
-                      <div className="mt-0.5 font-mono font-semibold text-slate-100">
+                      <div className="truncate text-[11px] font-medium text-[#6B7684] dark:text-[#9EA6B2]">
+                        {m.label}
+                      </div>
+                      <div className="mt-0.5 text-[14px] font-extrabold tabular-nums text-[#191F28] dark:text-white">
                         {Number.isInteger(m.value) ? m.value.toLocaleString() : m.value.toFixed(4)}
                       </div>
-                      <div className="truncate text-[10px] text-slate-500">{m.sheet}</div>
+                      <div className="truncate text-[10px] text-[#8B95A1]">{m.sheet}</div>
                     </div>
                   ))}
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-slate-400">{copy.noMetrics}</p>
+              <p className="text-[12px] text-[#6B7684]">{copy.noMetrics}</p>
             )}
 
-            {/* Sheet Tabs */}
             <div className="flex flex-wrap gap-1.5">
               {parsed.sheets.map((s, idx) => (
                 <button
                   key={s.name}
                   onClick={() => setActiveSheetIdx(idx)}
-                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                  className={`rounded-xl px-3 py-1.5 text-[12px] font-bold transition ${
                     activeSheetIdx === idx
-                      ? 'border-indigo-500 bg-indigo-500/20 text-indigo-200'
-                      : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:text-slate-200'
+                      ? 'bg-[#3182F6] text-white'
+                      : 'bg-[#F2F4F6] text-[#4E5968] hover:text-[#191F28] dark:bg-[#25272C] dark:text-[#9EA6B2]'
                   }`}
                 >
-                  {s.name} <span className="text-[10px] opacity-70">({s.totalRows}×{s.totalCols})</span>
+                  {s.name}{' '}
+                  <span className="text-[10px] opacity-75">
+                    ({s.totalRows}×{s.totalCols})
+                  </span>
                 </button>
               ))}
             </div>
 
-            {/* Preview Table */}
             {activeSheet && (
               <div>
-                <div className="mb-1.5 text-[11px] text-slate-500">{copy.showingRows}</div>
-                <div className="max-h-96 overflow-auto rounded-xl border border-slate-800 bg-slate-950/70">
-                  <table className="w-full text-left text-xs font-mono tabular-nums">
-                    <tbody className="divide-y divide-slate-800/60">
+                <div className="mb-1.5 text-[11px] font-medium text-[#8B95A1]">{copy.showingRows}</div>
+                <div className="max-h-96 overflow-auto rounded-2xl border border-[#E5E8EB] bg-white dark:border-white/10 dark:bg-[#17171C]">
+                  <table className="w-full text-left text-[12px] tabular-nums">
+                    <tbody className="divide-y divide-[#F2F4F6] dark:divide-white/5">
                       {activeSheet.rows.map((row, rIdx) => (
-                        <tr key={rIdx} className="hover:bg-slate-800/30">
-                          <td className="border-r border-slate-800 bg-slate-900/80 px-2 py-1 text-[10px] text-slate-500">
+                        <tr key={rIdx} className="hover:bg-[#F9FAFB] dark:hover:bg-white/5">
+                          <td className="border-r border-[#E5E8EB] bg-[#F2F4F6] px-2.5 py-1.5 text-[10px] font-semibold text-[#8B95A1] dark:border-white/10 dark:bg-[#25272C]">
                             {rIdx + 1}
                           </td>
                           {row.map((cell, cIdx) => (
                             <td
                               key={cIdx}
-                              className="max-w-[200px] truncate border-r border-slate-800/50 px-2.5 py-1 text-slate-300"
+                              className="max-w-[200px] truncate border-r border-[#F2F4F6] px-2.5 py-1.5 text-[#333D4B] dark:border-white/5 dark:text-[#D1D6DB]"
                               title={String(cell)}
                             >
                               {cell === '' ? '' : String(cell)}
@@ -339,17 +347,17 @@ export const OpenSpreadsheetsView: React.FC<OpenSpreadsheetsViewProps> = ({
         )}
       </SectionCard>
 
-      {/* Section B: Verified Official Damodaran Spreadsheets Catalog */}
+      {/* Section B: Official Damodaran Catalog */}
       <SectionCard title={copy.catalogTitle} subtitle={copy.catalogSub}>
-        <div className="mb-4 flex flex-wrap gap-1.5">
+        <div className="mb-5 flex flex-wrap gap-1.5">
           {(Object.keys(copy.cats) as CategoryFilter[]).map((cat) => (
             <button
               key={cat}
               onClick={() => setCategory(cat)}
-              className={`rounded-lg border px-3 py-1 text-xs font-medium transition ${
+              className={`rounded-full px-3.5 py-1.5 text-[12px] font-bold transition active:scale-[0.97] ${
                 category === cat
-                  ? 'border-indigo-500 bg-indigo-500/20 text-indigo-200'
-                  : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#3182F6] text-white shadow-sm'
+                  : 'bg-[#F2F4F6] text-[#4E5968] hover:text-[#191F28] dark:bg-[#25272C] dark:text-[#9EA6B2]'
               }`}
             >
               {copy.cats[cat]}
@@ -357,20 +365,22 @@ export const OpenSpreadsheetsView: React.FC<OpenSpreadsheetsViewProps> = ({
           ))}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
           {filteredCatalog.map((item) => (
             <div
               key={item.id}
-              className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-950/60 p-4 transition hover:border-slate-700"
+              className="flex flex-col justify-between rounded-2xl bg-[#F9FAFB] p-4 transition hover:bg-[#F2F4F6] dark:bg-[#25272C]/70 dark:hover:bg-[#25272C]"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <h4 className="text-sm font-semibold text-slate-100">{item.title[lang]}</h4>
-                  <span className="shrink-0 rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-indigo-300">
+                  <h4 className="text-[14px] font-bold text-[#191F28] dark:text-white">
+                    {item.title[lang]}
+                  </h4>
+                  <span className="shrink-0 rounded-lg bg-[#E8F3FF] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#1B64DA] dark:bg-[#3182F6]/20 dark:text-[#64A8FF]">
                     {item.filename}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                <p className="mt-1.5 text-[12px] leading-relaxed text-[#6B7684] dark:text-[#9EA6B2]">
                   {item.description[lang]}
                 </p>
               </div>
@@ -379,14 +389,14 @@ export const OpenSpreadsheetsView: React.FC<OpenSpreadsheetsViewProps> = ({
                   href={item.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-2.5 py-1.5 text-xs font-medium text-emerald-300 transition hover:bg-emerald-900/50"
+                  className="inline-flex items-center gap-1 rounded-xl bg-[#E6F9F2] px-3 py-1.5 text-[12px] font-bold text-[#008C5F] transition active:scale-[0.98] hover:bg-[#CEF3E6] dark:bg-[#00B87C]/20 dark:text-[#3EE0A8]"
                 >
                   <Download className="h-3.5 w-3.5" /> {copy.downloadOfficial}
                 </a>
                 {item.appTab && (
                   <button
                     onClick={() => onNavigateTab(item.appTab!)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-950/40 px-2.5 py-1.5 text-xs font-medium text-indigo-300 transition hover:bg-indigo-900/50"
+                    className="inline-flex items-center gap-1 rounded-xl bg-[#E8F3FF] px-3 py-1.5 text-[12px] font-bold text-[#1B64DA] transition active:scale-[0.98] hover:bg-[#D4E7FF] dark:bg-[#3182F6]/20 dark:text-[#64A8FF]"
                   >
                     {copy.openInApp} <ArrowRight className="h-3.5 w-3.5" />
                   </button>
