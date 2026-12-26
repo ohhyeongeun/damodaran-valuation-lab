@@ -7,6 +7,7 @@ import {
   Globe,
   Scale,
   Sigma,
+  Table2,
   TrendingUp,
 } from 'lucide-react';
 import { FcffGinzuView } from './components/FcffGinzuView';
@@ -15,11 +16,13 @@ import { RdConverterView } from './components/RdConverterView';
 import { LeaseConverterView } from './components/LeaseConverterView';
 import { OptionsView } from './components/OptionsView';
 import { DdmFcfeView } from './components/DdmFcfeView';
+import { OpenSpreadsheetsView } from './components/OpenSpreadsheetsView';
 import { LicenseView } from './components/LicenseView';
+import { FcffGinzuInput } from './engine/fcffGinzu';
 import { useI18n } from './i18n/I18nContext';
 import { Language } from './i18n/translations';
 
-type TabId = 'fcff' | 'wacc' | 'rd' | 'lease' | 'options' | 'ddm' | 'license';
+type TabId = 'fcff' | 'wacc' | 'rd' | 'lease' | 'options' | 'ddm' | 'sheets' | 'license';
 
 const TAB_ICONS: Record<TabId, React.ReactNode> = {
   fcff: <TrendingUp className="h-4 w-4" />,
@@ -28,10 +31,11 @@ const TAB_ICONS: Record<TabId, React.ReactNode> = {
   lease: <Building2 className="h-4 w-4" />,
   options: <Sigma className="h-4 w-4" />,
   ddm: <FileSpreadsheet className="h-4 w-4" />,
+  sheets: <Table2 className="h-4 w-4" />,
   license: <Scale className="h-4 w-4" />,
 };
 
-const TAB_IDS: TabId[] = ['fcff', 'wacc', 'rd', 'lease', 'options', 'ddm', 'license'];
+const TAB_IDS: TabId[] = ['fcff', 'wacc', 'rd', 'lease', 'options', 'ddm', 'sheets', 'license'];
 
 const LANG_OPTIONS: { code: Language; label: string }[] = [
   { code: 'en', label: 'EN' },
@@ -41,7 +45,14 @@ const LANG_OPTIONS: { code: Language; label: string }[] = [
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('fcff');
+  const [fcffImportedPatch, setFcffImportedPatch] = useState<Partial<FcffGinzuInput> | null>(null);
   const { lang, setLang, t } = useI18n();
+
+  const sheetTabLabel = {
+    en: { label: 'Open Spreadsheets', short: 'Sheets' },
+    ko: { label: '오픈 스프레드시트', short: '시트' },
+    zh: { label: '开放电子表格', short: '表格' },
+  }[lang];
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -71,8 +82,12 @@ export default function App() {
                   }`}
                 >
                   {TAB_ICONS[id]}
-                  <span className="hidden lg:inline">{t.app.tabs[id].label}</span>
-                  <span className="lg:hidden">{t.app.tabs[id].short}</span>
+                  <span className="hidden lg:inline">
+                    {id === 'sheets' ? sheetTabLabel.label : t.app.tabs[id].label}
+                  </span>
+                  <span className="lg:hidden">
+                    {id === 'sheets' ? sheetTabLabel.short : t.app.tabs[id].short}
+                  </span>
                 </button>
               ))}
             </nav>
@@ -104,12 +119,18 @@ export default function App() {
 
       {/* Main Content */}
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        {activeTab === 'fcff' && <FcffGinzuView />}
+        {activeTab === 'fcff' && <FcffGinzuView importedPatch={fcffImportedPatch} />}
         {activeTab === 'wacc' && <WaccView />}
         {activeTab === 'rd' && <RdConverterView />}
         {activeTab === 'lease' && <LeaseConverterView />}
         {activeTab === 'options' && <OptionsView />}
         {activeTab === 'ddm' && <DdmFcfeView />}
+        {activeTab === 'sheets' && (
+          <OpenSpreadsheetsView
+            onNavigateTab={(tab) => setActiveTab(tab)}
+            onApplyFcffPatch={(patch) => setFcffImportedPatch(patch)}
+          />
+        )}
         {activeTab === 'license' && <LicenseView />}
       </main>
 

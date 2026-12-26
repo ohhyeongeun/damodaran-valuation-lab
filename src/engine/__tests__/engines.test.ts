@@ -5,6 +5,8 @@ import { calculateRdCapitalization, DEFAULT_RD_INPUT } from '../rdConverter';
 import { calculateLeaseConversion, DEFAULT_LEASE_INPUT } from '../leaseConverter';
 import { calculateOptionValuation, DEFAULT_OPTION_INPUTS, normCdf } from '../options';
 import { calculateDdmFcfe, DEFAULT_DDM_INPUT } from '../ddmFcfe';
+import * as XLSX from 'xlsx';
+import { buildTsvFromRows, parseSpreadsheetBuffer } from '../spreadsheetBridge';
 
 describe('Damodaran Valuation Engines', () => {
   it('FCFF Ginzu calculates 10 explicit years + terminal value accurately', () => {
@@ -92,5 +94,26 @@ describe('Damodaran Valuation Engines', () => {
 
     const hModel = calculateDdmFcfe({ ...DEFAULT_DDM_INPUT, modelType: 'h-model' });
     expect(hModel.intrinsicValuePerShare).toBeGreaterThan(0);
+  });
+
+  it('Open Spreadsheet Bridge parses workbook and auto-detects Damodaran metrics', () => {
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([
+      ['Inputs', 'Value'],
+      ['Revenues', 15000],
+      ['Operating income', 3000],
+      ['Effective tax rate', 0.21],
+      ['Cost of capital', 0.085],
+    ]);
+    XLSX.utils.book_append_sheet(wb, ws, 'Inputs');
+    const arr = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
+
+    const parsed = parseSpreadsheetBuffer(arr, 'test-ginzu.xlsx');
+    expect(parsed.sheetNames).toEqual(['Inputs']);
+    expect(parsed.detectedMetrics.find((m) => m.key === 'baseRevenues')?.value).toBe(15000);
+    expect(parsed.detectedMetrics.find((m) => m.key === 'initialWacc')?.value).toBe(0.085);
+
+    const tsv = buildTsvFromRows([['A', 1], ['B', 2]]);
+    expect(tsv).toBe('A\t1\nB\t2');
   });
 });

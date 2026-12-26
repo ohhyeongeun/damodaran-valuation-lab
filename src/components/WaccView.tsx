@@ -15,6 +15,7 @@ import {
   formatPercent,
 } from './FormControls';
 import { useI18n } from '../i18n/I18nContext';
+import { SpreadsheetToolbar } from './SpreadsheetToolbar';
 import { RotateCcw } from 'lucide-react';
 
 export const WaccView: React.FC = () => {
@@ -39,12 +40,40 @@ export const WaccView: React.FC = () => {
             {t.wacc.subtitleSuffix}
           </p>
         </div>
-        <button
-          onClick={() => setInput(DEFAULT_WACC_INPUT)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
-        >
-          <RotateCcw className="h-3.5 w-3.5" /> {t.app.resetDefaults}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <SpreadsheetToolbar
+            filenameBase="damodaran-wacc-rating"
+            getSheets={() => [
+              {
+                sheetName: 'WACC_Summary',
+                rows: [
+                  ['Metric', 'Value'],
+                  ['Risk-Free Rate', input.riskFreeRate],
+                  ['Total ERP', output.totalErp],
+                  ['Unlevered Beta', input.unleveredBeta],
+                  ['Levered Beta', output.leveredBeta],
+                  ['Cost of Equity', output.costOfEquity],
+                  ['Interest Coverage', output.interestCoverageRatio],
+                  ['Synthetic Rating', output.syntheticRating],
+                  ['Pre-Tax Cost of Debt', output.preTaxCostOfDebt],
+                  ['After-Tax Cost of Debt', output.afterTaxCostOfDebt],
+                  ['Market Value of Debt ($M)', output.marketValueDebt],
+                  ['Equity Weight', output.equityWeight],
+                  ['Debt Weight', output.debtWeight],
+                  ['WACC', output.wacc],
+                ],
+              },
+            ]}
+            officialUrl="https://pages.stern.nyu.edu/~adamodar/pc/wacccalc.xls"
+            officialLabel="wacccalc.xls"
+          />
+          <button
+            onClick={() => setInput(DEFAULT_WACC_INPUT)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+          >
+            <RotateCcw className="h-3.5 w-3.5" /> {t.app.resetDefaults}
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

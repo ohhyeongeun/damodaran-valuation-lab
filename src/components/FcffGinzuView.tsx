@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   DEFAULT_FCFF_INPUT,
   FcffGinzuInput,
@@ -13,12 +13,22 @@ import {
   formatNumber,
   formatPercent,
 } from './FormControls';
+import { SpreadsheetToolbar } from './SpreadsheetToolbar';
+import { SheetExportSpec } from '../engine/spreadsheetBridge';
 import { useI18n } from '../i18n/I18nContext';
 import { RotateCcw } from 'lucide-react';
 
-export const FcffGinzuView: React.FC = () => {
+export const FcffGinzuView: React.FC<{ importedPatch?: Partial<FcffGinzuInput> | null }> = ({
+  importedPatch,
+}) => {
   const { t, lang } = useI18n();
   const [input, setInput] = useState<FcffGinzuInput>(DEFAULT_FCFF_INPUT);
+
+  useEffect(() => {
+    if (importedPatch && Object.keys(importedPatch).length > 0) {
+      setInput((prev) => ({ ...prev, ...importedPatch }));
+    }
+  }, [importedPatch]);
 
   const output = useMemo(() => calculateFcffGinzu(input), [input]);
   const sensitivity = useMemo(() => buildFcffSensitivity(input), [input]);
@@ -34,6 +44,63 @@ export const FcffGinzuView: React.FC = () => {
   const formatYearLabel = (yr: number) =>
     lang === 'zh' ? `第 ${yr} 年` : `${t.fcff.yearPrefix} ${yr}`;
 
+  const getExportSheets = (): SheetExportSpec[] => [
+    {
+      sheetName: 'FCFF_Projection',
+      rows: [
+        ['Year', 'Growth', 'Revenue', 'Margin', 'EBIT', 'TaxRate', 'EBIT(1-t)', 'Reinvestment', 'FCFF', 'WACC', 'DiscountFactor', 'PV(FCFF)'],
+        ...output.rows.map((r) => [
+          `Year ${r.year}`,
+          r.revenueGrowth,
+          r.revenue,
+          r.operatingMargin,
+          r.ebit,
+          r.taxRate,
+          r.ebitAfterTax,
+          r.reinvestment,
+          r.fcff,
+          r.wacc,
+          r.discountFactor,
+          r.pvFcff,
+        ]),
+        [
+          'Terminal',
+          output.terminalRow.revenueGrowth,
+          output.terminalRow.revenue,
+          output.terminalRow.operatingMargin,
+          output.terminalRow.ebit,
+          output.terminalRow.taxRate,
+          output.terminalRow.ebitAfterTax,
+          output.terminalRow.reinvestment,
+          output.terminalRow.fcff,
+          output.terminalRow.wacc,
+          output.terminalRow.discountFactor,
+          output.pvTerminalValue,
+        ],
+      ],
+    },
+    {
+      sheetName: 'Valuation_Summary',
+      rows: [
+        ['Metric', 'Value'],
+        ['Base Revenues ($M)', input.baseRevenues],
+        ['Current Operating Margin', input.currentOperatingMargin],
+        ['Target Operating Margin', input.targetOperatingMargin],
+        ['Revenue Growth Y1-Y5', input.revenueGrowthYr1To5],
+        ['Terminal Growth Rate', input.terminalGrowthRate],
+        ['Initial WACC', input.initialWacc],
+        ['Terminal WACC', input.terminalWacc],
+        ['PV of Explicit FCFF ($M)', output.pvExplicitFcff],
+        ['PV of Terminal Value ($M)', output.pvTerminalValue],
+        ['Value of Operating Assets ($M)', output.adjustedOperatingAssets],
+        ['Equity Value in Common Stock ($M)', output.equityValueInCommonStock],
+        ['Estimated Value per Share ($)', output.valuePerShare],
+        ['Current Share Price ($)', input.currentSharePrice],
+        ['Implied Upside / Downside', output.upsidePercent],
+      ],
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -45,12 +112,20 @@ export const FcffGinzuView: React.FC = () => {
             {t.fcff.subtitleSuffix}
           </p>
         </div>
-        <button
-          onClick={() => setInput(DEFAULT_FCFF_INPUT)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
-        >
-          <RotateCcw className="h-3.5 w-3.5" /> {t.app.resetDefaults}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <SpreadsheetToolbar
+            filenameBase="damodaran-fcff-ginzu"
+            getSheets={getExportSheets}
+            officialUrl="https://pages.stern.nyu.edu/~adamodar/pc/fcffginzu.xlsx"
+            officialLabel="fcffginzu.xlsx"
+          />
+          <button
+            onClick={() => setInput(DEFAULT_FCFF_INPUT)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+          >
+            <RotateCcw className="h-3.5 w-3.5" /> {t.app.resetDefaults}
+          </button>
+        </div>
       </div>
 
       {output.error && (

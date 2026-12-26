@@ -14,6 +14,7 @@ import {
   formatPercent,
 } from './FormControls';
 import { useI18n } from '../i18n/I18nContext';
+import { SpreadsheetToolbar } from './SpreadsheetToolbar';
 
 export const OptionsView: React.FC = () => {
   const { t } = useI18n();
@@ -26,9 +27,45 @@ export const OptionsView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-bold text-white">{t.options.title}</h2>
-        <p className="text-xs text-slate-400">{meta.desc}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-bold text-white">{t.options.title}</h2>
+          <p className="text-xs text-slate-400">{meta.desc}</p>
+        </div>
+        <SpreadsheetToolbar
+          filenameBase={`damodaran-options-${input.mode}`}
+          getSheets={() => [
+            {
+              sheetName: 'Option_Valuation',
+              rows: [
+                ['Metric', 'Value'],
+                ['Mode', input.mode],
+                ['Underlying (S)', input.underlyingValue],
+                ['Strike (K)', input.strikePrice],
+                ['Time (T)', input.timeToExpiration],
+                ['Risk-Free Rate (r)', input.riskFreeRate],
+                ['Volatility (sigma)', input.volatility],
+                ['Dividend Yield (y)', input.dividendYield],
+                ['d1', output.d1],
+                ['d2', output.d2],
+                ['Call Value', output.callValue],
+                ['Put Value', output.putValue],
+                ['Diluted Call Value', output.dilutedCallValue],
+                ['Delta', output.deltaCall],
+                ['Gamma', output.gamma],
+                ['Vega', output.vega],
+                ['Theta', output.thetaCall],
+                ['Rho', output.rhoCall],
+              ],
+            },
+          ]}
+          officialUrl={
+            input.mode === 'distressed'
+              ? 'https://pages.stern.nyu.edu/~adamodar/pc/distress.xls'
+              : 'https://pages.stern.nyu.edu/~adamodar/pc/employeeoption.xls'
+          }
+          officialLabel={input.mode === 'distressed' ? 'distress.xls' : 'employeeoption.xls'}
+        />
       </div>
 
       {/* Mode Tabs */}

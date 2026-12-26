@@ -12,6 +12,7 @@ import {
   formatPercent,
 } from './FormControls';
 import { useI18n } from '../i18n/I18nContext';
+import { SpreadsheetToolbar } from './SpreadsheetToolbar';
 import { RotateCcw } from 'lucide-react';
 
 export const RdConverterView: React.FC = () => {
@@ -38,12 +39,35 @@ export const RdConverterView: React.FC = () => {
             {t.rd.subtitleSuffix}
           </p>
         </div>
-        <button
-          onClick={() => setInput(DEFAULT_RD_INPUT)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
-        >
-          <RotateCcw className="h-3.5 w-3.5" /> {t.app.resetDefaults}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <SpreadsheetToolbar
+            filenameBase="damodaran-rd-converter"
+            getSheets={() => [
+              {
+                sheetName: 'RD_Schedule',
+                rows: [
+                  ['Period', 'R&D Expense', 'Unamortized %', 'Unamortized Value', 'Amortization'],
+                  ...output.schedule.map((r) => [
+                    r.yearLabel,
+                    r.rdExpense,
+                    r.unamortizedPercent,
+                    r.unamortizedValue,
+                    r.currentYearAmortization,
+                  ]),
+                  ['Total', null, null, output.valueOfResearchAsset, output.currentYearAmortization],
+                ],
+              },
+            ]}
+            officialUrl="https://pages.stern.nyu.edu/~adamodar/pc/R&DConv.xls"
+            officialLabel="R&DConv.xls"
+          />
+          <button
+            onClick={() => setInput(DEFAULT_RD_INPUT)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+          >
+            <RotateCcw className="h-3.5 w-3.5" /> {t.app.resetDefaults}
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

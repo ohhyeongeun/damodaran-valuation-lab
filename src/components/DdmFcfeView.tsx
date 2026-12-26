@@ -13,6 +13,7 @@ import {
   formatPercent,
 } from './FormControls';
 import { useI18n } from '../i18n/I18nContext';
+import { SpreadsheetToolbar } from './SpreadsheetToolbar';
 import { RotateCcw } from 'lucide-react';
 
 export const DdmFcfeView: React.FC = () => {
@@ -38,12 +39,33 @@ export const DdmFcfeView: React.FC = () => {
             {t.ddm.subtitleSuffix}
           </p>
         </div>
-        <button
-          onClick={() => setInput(DEFAULT_DDM_INPUT)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
-        >
-          <RotateCcw className="h-3.5 w-3.5" /> {t.app.resetDefaults}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <SpreadsheetToolbar
+            filenameBase="damodaran-ddm-fcfe"
+            getSheets={() => [
+              {
+                sheetName: 'DDM_FCFE',
+                rows: [
+                  ['Year', 'EPS', 'Div / FCFE', 'Present Value'],
+                  ...output.rows.map((r) => [`Year ${r.year}`, r.eps, r.cashFlowPerShare, r.pvCashFlow]),
+                  ['Terminal Value', null, output.terminalValue, output.pvTerminalValue],
+                  ['Intrinsic Value / Share', null, null, output.intrinsicValuePerShare],
+                  ['Justified Leading P/E', null, null, output.justifiedLeadingPe],
+                  ['Justified P/B', null, null, output.justifiedPb],
+                  ['Justified P/S', null, null, output.justifiedPs],
+                ],
+              },
+            ]}
+            officialUrl="https://pages.stern.nyu.edu/~adamodar/pc/divginzu.xls"
+            officialLabel="divginzu.xls"
+          />
+          <button
+            onClick={() => setInput(DEFAULT_DDM_INPUT)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+          >
+            <RotateCcw className="h-3.5 w-3.5" /> {t.app.resetDefaults}
+          </button>
+        </div>
       </div>
 
       {output.error && (

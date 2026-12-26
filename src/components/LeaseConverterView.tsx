@@ -12,6 +12,7 @@ import {
   formatNumber,
 } from './FormControls';
 import { useI18n } from '../i18n/I18nContext';
+import { SpreadsheetToolbar } from './SpreadsheetToolbar';
 import { RotateCcw } from 'lucide-react';
 
 export const LeaseConverterView: React.FC = () => {
@@ -38,12 +39,31 @@ export const LeaseConverterView: React.FC = () => {
             {t.lease.subtitleSuffix}
           </p>
         </div>
-        <button
-          onClick={() => setInput(DEFAULT_LEASE_INPUT)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
-        >
-          <RotateCcw className="h-3.5 w-3.5" /> {t.app.resetDefaults}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <SpreadsheetToolbar
+            filenameBase="damodaran-lease-converter"
+            getSheets={() => [
+              {
+                sheetName: 'Lease_PV',
+                rows: [
+                  ['Period', 'Commitment', 'Discount Factor', 'Present Value'],
+                  ...output.rows.map((r) => [r.period, r.commitment, r.pvFactor, r.pvCommitment]),
+                  ['Total Debt Value of Leases', null, null, output.debtValueOfLeases],
+                  ['Adjusted Total Debt', null, null, output.adjustedTotalDebt],
+                  ['Adjusted EBIT (Dep. Method)', null, null, output.adjustedOperatingIncomeDepMethod],
+                ],
+              },
+            ]}
+            officialUrl="https://pages.stern.nyu.edu/~adamodar/pc/oplease.xls"
+            officialLabel="oplease.xls"
+          />
+          <button
+            onClick={() => setInput(DEFAULT_LEASE_INPUT)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+          >
+            <RotateCcw className="h-3.5 w-3.5" /> {t.app.resetDefaults}
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
