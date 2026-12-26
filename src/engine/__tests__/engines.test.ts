@@ -1,0 +1,96 @@
+import { describe, it, expect } from 'vitest';
+import { calculateFcffGinzu, DEFAULT_FCFF_INPUT, buildFcffSensitivity } from '../fcffGinzu';
+import { calculateWacc, DEFAULT_WACC_INPUT, lookupSyntheticRating } from '../wacc';
+import { calculateRdCapitalization, DEFAULT_RD_INPUT } from '../rdConverter';
+import { calculateLeaseConversion, DEFAULT_LEASE_INPUT } from '../leaseConverter';
+import { calculateOptionValuation, DEFAULT_OPTION_INPUTS, normCdf } from '../options';
+import { calculateDdmFcfe, DEFAULT_DDM_INPUT } from '../ddmFcfe';
+
+describe('Damodaran Valuation Engines', () => {
+  it('FCFF Ginzu calculates 10 explicit years + terminal value accurately', () => {
+    const out = calculateFcffGinzu(DEFAULT_FCFF_INPUT);
+    expect(out.error).toBeUndefined();
+    expect(out.rows).toHaveLength(10);
+    expect(out.valueOfOperatingAssets).toBeGreaterThan(out.pvExplicitFcff);
+    expect(out.pvTerminalValue).toBeGreaterThan(0);
+    expect(out.valuePerShare).toBeGreaterThan(0);
+    // Tax rate converges to marginal tax rate by year 10
+    expect(out.rows[9].taxRate).toBeCloseTo(DEFAULT_FCFF_INPUT.marginalTaxRate, 6);
+    // WACC converges to terminal WACC by year 10
+    expect(out.rows[9].wacc).toBeCloseTo(DEFAULT_FCFF_INPUT.terminalWacc, 6);
+    // Sensitivity matrix has 5x5 cells
+    const sens = buildFcffSensitivity(DEFAULT_FCFF_INPUT);
+    expect(sens.matrix).toHaveLength(5);
+    expect(sens.matrix[0]).toHaveLength(5);
+  });
+
+  it('FCFF Ginzu guards against terminalWacc <= terminalGrowthRate', () => {
+    const out = calculateFcffGinzu({
+      ...DEFAULT_FCFF_INPUT,
+      terminalWacc: 0.04,
+      terminalGrowthRate: 0.04,
+    });
+    expect(out.error).toBeDefined();
+  });
+
+  it('WACC & Synthetic Rating computes levered beta, debt MV, and WACC', () => {
+    const out = calculateWacc(DEFAULT_WACC_INPUT);
+    expect(out.interestCoverageRatio).toBeCloseTo(10, 4);
+    expect(out.syntheticRating).toBe('AAA');
+    expect(out.leveredBeta).toBeGreaterThan(DEFAULT_WACC_INPUT.unleveredBeta);
+    expect(out.equityWeight + out.debtWeight).toBeCloseTo(1, 6);
+    expect(out.wacc).toBeGreaterThan(out.afterTaxCostOfDebt);
+    expect(out.wacc).toBeLessThan(out.costOfEquity);
+
+    expect(lookupSyntheticRating(1.8, 'large').rating).toBe('B+');
+    expect(lookupSyntheticRating(1.8, 'small').rating).toBe('B-');
+  });
+
+  it('R&D Capitalization Converter computes research asset and adjusted EBIT', () => {
+    const out = calculateRdCapitalization(DEFAULT_RD_INPUT);
+    // 5-year life: current (100%) + Y-1 (80%) + Y-2 (60%) + Y-3 (40%) + Y-4 (20%) + Y-5 (0%)
+    const expectedAsset = 1200 + 1050 * 0.8 + 920 * 0.6 + 810 * 0.4 + 720 * 0.2;
+    const expectedAmort = (1050 + 920 + 810 + 720 + 640) / 5;
+    expect(out.valueOfResearchAsset).toBeCloseTo(expectedAsset, 4);
+    expect(out.currentYearAmortization).toBeCloseTo(expectedAmort, 4);
+    expect(out.adjustedOperatingIncome).toBeCloseTo(
+      DEFAULT_RD_INPUT.reportedOperatingIncome + 1200 - expectedAmort,
+      4
+    );
+  });
+
+  it('Operating Lease Converter discounts lease commitments and adjusts debt & EBIT', () => {
+    const out = calculateLeaseConversion(DEFAULT_LEASE_INPUT);
+    expect(out.debtValueOfLeases).toBeGreaterThan(0);
+    expect(out.embeddedYearsBeyond5).toBe(4); // 1600 / avg(450,430,400,370,350)=400 => 4 yrs
+    expect(out.totalLeaseLifeYears).toBe(9);
+    expect(out.adjustedTotalDebt).toBeCloseTo(
+      DEFAULT_LEASE_INPUT.reportedBookDebt + out.debtValueOfLeases,
+      4
+    );
+  });
+
+  it('Black-Scholes-Merton satisfies put-call parity and dilution adjustment', () => {
+    expect(normCdf(0)).toBeCloseTo(0.5, 6);
+    const input = DEFAULT_OPTION_INPUTS.employee;
+    const out = calculateOptionValuation(input);
+    // Put-Call Parity: C - P = S*e^(-yT) - K*e^(-rT)
+    const lhs = out.callValue - out.putValue;
+    const rhs =
+      input.underlyingValue * Math.exp(-input.dividendYield * input.timeToExpiration) -
+      input.strikePrice * Math.exp(-input.riskFreeRate * input.timeToExpiration);
+    expect(lhs).toBeCloseTo(rhs, 5);
+    expect(out.dilutedCallValue).toBeLessThan(out.callValue);
+    expect(out.dilutedCallValue).toBeGreaterThan(0);
+  });
+
+  it('DDM / FCFE 2-Stage & H-Model compute intrinsic value and fundamental multiples', () => {
+    const twoStage = calculateDdmFcfe(DEFAULT_DDM_INPUT);
+    expect(twoStage.error).toBeUndefined();
+    expect(twoStage.intrinsicValuePerShare).toBeGreaterThan(0);
+    expect(twoStage.justifiedLeadingPe).toBeGreaterThan(0);
+
+    const hModel = calculateDdmFcfe({ ...DEFAULT_DDM_INPUT, modelType: 'h-model' });
+    expect(hModel.intrinsicValuePerShare).toBeGreaterThan(0);
+  });
+});
