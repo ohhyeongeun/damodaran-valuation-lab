@@ -7,6 +7,12 @@ import { calculateOptionValuation, DEFAULT_OPTION_INPUTS, normCdf } from '../opt
 import { calculateDdmFcfe, DEFAULT_DDM_INPUT } from '../ddmFcfe';
 import * as XLSX from 'xlsx';
 import { buildTsvFromRows, parseSpreadsheetBuffer } from '../spreadsheetBridge';
+import {
+  calculateKoreaValueUp,
+  calculateKrxOption,
+  DEFAULT_KRX_OPTION_INPUT,
+  KOREA_ARCHETYPES,
+} from '../koreaLab';
 
 describe('Damodaran Valuation Engines', () => {
   it('FCFF Ginzu calculates 10 explicit years + terminal value accurately', () => {
@@ -115,5 +121,29 @@ describe('Damodaran Valuation Engines', () => {
 
     const tsv = buildTsvFromRows([['A', 1], ['B', 2]]);
     expect(tsv).toBe('A\t1\nB\t2');
+  });
+
+  it('Korea Value-Up calculator computes KRW cost of equity, justified PBR, and upside', () => {
+    const preset = KOREA_ARCHETYPES[1].input; // auto_valueup
+    const out = calculateKoreaValueUp(preset);
+    expect(out.error).toBeUndefined();
+    expect(out.costOfEquity).toBeGreaterThan(preset.koreaRf);
+    expect(out.justifiedPbrValueUp).toBeGreaterThan(out.justifiedPbrCurrent);
+    expect(out.fairPriceValueUpKrw).toBeGreaterThan(out.fairPriceCurrentKrw);
+    expect(out.postCancelEpsKrw).toBeGreaterThan(preset.epsKrw);
+  });
+
+  it('KRX KOSPI 200 Option Pricer computes KRW premium, breakeven, and 5x5 matrix', () => {
+    const out = calculateKrxOption(DEFAULT_KRX_OPTION_INPUT);
+    expect(out.multiplierKrw).toBe(250000);
+    expect(out.theoreticalPricePt).toBeGreaterThan(0);
+    expect(out.premiumPerContractKrw).toBeCloseTo(out.theoreticalPricePt * 250000, 2);
+    expect(out.breakevenIndex).toBeCloseTo(
+      DEFAULT_KRX_OPTION_INPUT.strikeIndex + out.theoreticalPricePt,
+      4
+    );
+    expect(out.payoffCurve.length).toBeGreaterThan(10);
+    expect(out.priceMatrixPt).toHaveLength(5);
+    expect(out.priceMatrixPt[0]).toHaveLength(5);
   });
 });

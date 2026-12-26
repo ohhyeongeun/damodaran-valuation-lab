@@ -267,6 +267,162 @@ export const OFFICIAL_SPREADSHEETS: OfficialSpreadsheet[] = [
   },
 ];
 
+export interface OfficialDatasetLink {
+  id: string;
+  source: 'damodaran' | 'korea_public';
+  filenameOrPortal: string;
+  url: string;
+  title: Record<Language, string>;
+  description: Record<Language, string>;
+}
+
+export const OFFICIAL_DATASETS: OfficialDatasetLink[] = [
+  {
+    id: 'ds_ctryprem',
+    source: 'damodaran',
+    filenameOrPortal: 'ctryprem.xlsx',
+    url: 'https://pages.stern.nyu.edu/~adamodar/pc/datasets/ctryprem.xlsx',
+    title: {
+      en: 'Country Default Spreads & Risk Premiums (incl. South Korea)',
+      ko: '국가별 부도스프레드 & 위험프리미엄 (한국 CRP 포함)',
+      zh: '各国违约利差与风险溢价 (含韩国 CRP)',
+    },
+    description: {
+      en: 'Annual Damodaran country risk premiums, equity risk premiums, and sovereign ratings by country.',
+      ko: '다모다란 교수의 국가별 주식위험프리미엄(ERP), 국가위험프리미엄(CRP), 신용등급 원본 데이터셋.',
+      zh: 'Damodaran 教授年度各国股权风险溢价、国家风险溢价与主权信用评级数据集。',
+    },
+  },
+  {
+    id: 'ds_betas_global',
+    source: 'damodaran',
+    filenameOrPortal: 'betaGlobal.xls',
+    url: 'https://pages.stern.nyu.edu/~adamodar/pc/datasets/betaGlobal.xls',
+    title: {
+      en: 'Global Industry Betas (Unlevered & Levered)',
+      ko: '글로벌 업종별 베타 (언레버드 · 레버드)',
+      zh: '全球行业 Beta (无杠杆与杠杆)',
+    },
+    description: {
+      en: 'Sector-level unlevered betas, cash-adjusted betas, and D/E ratios across global industries.',
+      ko: '전 세계 산업군별 언레버드 베타, 현금조정 베타 및 부채비율 데이터셋.',
+      zh: '全球各行业无杠杆 Beta、现金调整后 Beta 与负债权益比数据集。',
+    },
+  },
+  {
+    id: 'ds_wacc_emerg',
+    source: 'damodaran',
+    filenameOrPortal: 'waccemerg.xls',
+    url: 'https://pages.stern.nyu.edu/~adamodar/pc/datasets/waccemerg.xls',
+    title: {
+      en: 'Cost of Capital (WACC) by Industry — Emerging Markets',
+      ko: '신흥국 업종별 자본비용 (WACC)',
+      zh: '新兴市场分行业资本成本 (WACC)',
+    },
+    description: {
+      en: 'Industry average cost of equity, cost of debt, and WACC benchmarks for emerging markets.',
+      ko: '신흥시장 산업별 자기자본비용, 타인자본비용 및 WACC 벤치마크.',
+      zh: '新兴市场各行业股权成本、债务成本及 WACC 基准数据。',
+    },
+  },
+  {
+    id: 'ds_taxrates',
+    source: 'damodaran',
+    filenameOrPortal: 'countrytaxrates.xls',
+    url: 'https://pages.stern.nyu.edu/~adamodar/pc/datasets/countrytaxrates.xls',
+    title: {
+      en: 'Corporate Marginal Tax Rates by Country',
+      ko: '국가별 법인세 한계세율',
+      zh: '各国企业边际所得税率',
+    },
+    description: {
+      en: 'Statutory corporate marginal tax rates across countries for WACC and DCF terminal tax convergence.',
+      ko: 'WACC 및 DCF 영구세율 수렴에 사용하는 국가별 법정 한계 법인세율 데이터셋.',
+      zh: '用于 WACC 与 DCF 永续税率收敛的各国法定企业边际税率表。',
+    },
+  },
+  {
+    id: 'ds_histret',
+    source: 'damodaran',
+    filenameOrPortal: 'histretSP.xls',
+    url: 'https://pages.stern.nyu.edu/~adamodar/pc/datasets/histretSP.xls',
+    title: {
+      en: 'Historical Returns on Stocks, Bonds & T-Bills (1928–Present)',
+      ko: '미국 주식·국채·단기채 장기 역사적 수익률 (1928~)',
+      zh: '股票、国债与短期国库券历史回报率 (1928至今)',
+    },
+    description: {
+      en: 'Long-run annual total returns for S&P 500, US T-Bonds, T-Bills, Baa corporate bonds, and inflation.',
+      ko: 'S&P 500, 미국 국채, 회사채, 인플레이션의 장기 연간 수익률 시계열.',
+      zh: '标普 500、美债、企业债与通胀长期年度总回报时间序列。',
+    },
+  },
+  {
+    id: 'kr_dart',
+    source: 'korea_public',
+    filenameOrPortal: 'Open DART',
+    url: 'https://opendart.fss.or.kr/',
+    title: {
+      en: 'Korea FSS Open DART (Raw Company Financials)',
+      ko: '금융감독원 Open DART (한국 상장사 재무제표 원시데이터)',
+      zh: '韩国金融监督院 Open DART (上市公司财报原始数据)',
+    },
+    description: {
+      en: 'Official Korean corporate filings API & Excel downloads: revenue, EBIT, R&D notes, lease commitments, treasury shares.',
+      ko: '한국 상장사 매출·영업이익·주석(R&D/리스 약정)·자사주·발행주식수 원시 데이터를 무료 API/엑셀로 조회.',
+      zh: '免费获取韩国上市公司财报、研发/租赁附注与库存股等官方原始数据。',
+    },
+  },
+  {
+    id: 'kr_krx',
+    source: 'korea_public',
+    filenameOrPortal: 'KRX Data',
+    url: 'https://data.krx.co.kr/',
+    title: {
+      en: 'KRX Market Data (KOSPI 200 Options, VKOSPI, Market Cap)',
+      ko: '한국거래소 정보데이터시스템 (코스피200 옵션 · VKOSPI · PBR)',
+      zh: '韩国交易所数据系统 (KOSPI 200 期权、VKOSPI、估值)',
+    },
+    description: {
+      en: 'Official KRX CSV/Excel exports for KOSPI/KOSDAQ PBR, PER, dividend yield, KOSPI 200 options & VKOSPI.',
+      ko: '코스피·코스닥 종목별 PBR/PER/배당수익률 및 코스피200 옵션·VKOSPI 시세 엑셀/CSV 다운로드.',
+      zh: '官方导出 KOSPI/KOSDAQ 估值指标、KOSPI 200 期权与 VKOSPI 波动率数据。',
+    },
+  },
+  {
+    id: 'kr_ecos',
+    source: 'korea_public',
+    filenameOrPortal: 'BOK ECOS',
+    url: 'https://ecos.bok.or.kr/',
+    title: {
+      en: 'Bank of Korea ECOS (KTB 10Y Risk-Free Rate & CD 91D)',
+      ko: '한국은행 ECOS (국고채 10년물 무위험금리 · CD 91일)',
+      zh: '韩国央行 ECOS (10 年期国债无风险利率与 CD 91 天)',
+    },
+    description: {
+      en: 'Official Korea Treasury Bond 10-year yields (Rf for KRW DCF) and CD 91-day rates (for KRX options).',
+      ko: '원화 DCF용 무위험이자율(국고채 10년물) 및 KRX 옵션 프라이싱용 CD 91일 금리 공식 통계.',
+      zh: '韩元 DCF 所需 10 年期国债无风险利率与 KRX 期权定价用 CD 91 天利率。',
+    },
+  },
+  {
+    id: 'kr_kofia',
+    source: 'korea_public',
+    filenameOrPortal: 'KOFIA Bond',
+    url: 'https://www.kofiabond.or.kr/',
+    title: {
+      en: 'KOFIA Bond Info (Korea Corporate Bond Credit Spreads)',
+      ko: '금융투자협회 채권정보센터 (회사채 등급별 수익률 · 스프레드)',
+      zh: '韩国金融投资协会债券中心 (企业债信用利差)',
+    },
+    description: {
+      en: 'Daily Korean corporate bond yields (AA-, BBB-) to compute domestic pre-tax cost of debt.',
+      ko: '국내 회사채 등급별(AAA~BBB-) 민평금리를 확인해 한국 기업 세전 타인자본비용(Kd)을 산출.',
+      zh: '查询韩国各评级企业债收益率，用于计算本土企业税前债务成本。',
+    },
+  },
+];
+
 export interface SheetExportSpec {
   sheetName: string;
   rows: (string | number | boolean | null)[][];

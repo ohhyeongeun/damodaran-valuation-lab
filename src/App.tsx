@@ -5,6 +5,7 @@ import {
   FileSpreadsheet,
   FlaskConical,
   Globe,
+  Landmark,
   Moon,
   Scale,
   Sigma,
@@ -18,6 +19,7 @@ import { RdConverterView } from './components/RdConverterView';
 import { LeaseConverterView } from './components/LeaseConverterView';
 import { OptionsView } from './components/OptionsView';
 import { DdmFcfeView } from './components/DdmFcfeView';
+import { KoreaLabView } from './components/KoreaLabView';
 import { OpenSpreadsheetsView } from './components/OpenSpreadsheetsView';
 import { LicenseView } from './components/LicenseView';
 import { FcffGinzuInput } from './engine/fcffGinzu';
@@ -25,10 +27,11 @@ import { useI18n } from './i18n/I18nContext';
 import { useTheme } from './theme/ThemeContext';
 import { Language } from './i18n/translations';
 
-type TabId = 'fcff' | 'wacc' | 'rd' | 'lease' | 'options' | 'ddm' | 'sheets' | 'license';
+type TabId = 'fcff' | 'korea' | 'wacc' | 'rd' | 'lease' | 'options' | 'ddm' | 'sheets' | 'license';
 
 const TAB_ICONS: Record<TabId, React.ReactNode> = {
   fcff: <TrendingUp className="h-4 w-4" />,
+  korea: <Landmark className="h-4 w-4" />,
   wacc: <Calculator className="h-4 w-4" />,
   rd: <FlaskConical className="h-4 w-4" />,
   lease: <Building2 className="h-4 w-4" />,
@@ -38,7 +41,7 @@ const TAB_ICONS: Record<TabId, React.ReactNode> = {
   license: <Scale className="h-4 w-4" />,
 };
 
-const TAB_IDS: TabId[] = ['fcff', 'wacc', 'rd', 'lease', 'options', 'ddm', 'sheets', 'license'];
+const TAB_IDS: TabId[] = ['fcff', 'korea', 'wacc', 'rd', 'lease', 'options', 'ddm', 'sheets', 'license'];
 
 const LANG_OPTIONS: { code: Language; label: string }[] = [
   { code: 'en', label: 'EN' },
@@ -53,9 +56,15 @@ export default function App() {
   const { theme, toggleTheme } = useTheme();
 
   const sheetTabLabel = {
-    en: { label: 'Open Spreadsheets', short: 'Sheets' },
-    ko: { label: '오픈 스프레드시트', short: '시트' },
-    zh: { label: '开放电子表格', short: '表格' },
+    en: { label: 'Sheets & Data', short: 'Data' },
+    ko: { label: '시트 · 데이터셋', short: '데이터' },
+    zh: { label: '表格与数据集', short: '数据' },
+  }[lang];
+
+  const koreaTabLabel = {
+    en: { label: 'Korea & KRX', short: 'Korea' },
+    ko: { label: '한국 시장 · 옵션', short: '한국' },
+    zh: { label: '韩国市场与期权', short: '韩国' },
   }[lang];
 
   return (
@@ -126,10 +135,18 @@ export default function App() {
                 >
                   {TAB_ICONS[id]}
                   <span className="hidden md:inline">
-                    {id === 'sheets' ? sheetTabLabel.label : t.app.tabs[id].label}
+                    {id === 'sheets'
+                      ? sheetTabLabel.label
+                      : id === 'korea'
+                      ? koreaTabLabel.label
+                      : t.app.tabs[id].label}
                   </span>
                   <span className="md:hidden">
-                    {id === 'sheets' ? sheetTabLabel.short : t.app.tabs[id].short}
+                    {id === 'sheets'
+                      ? sheetTabLabel.short
+                      : id === 'korea'
+                      ? koreaTabLabel.short
+                      : t.app.tabs[id].short}
                   </span>
                 </button>
               );
@@ -141,6 +158,7 @@ export default function App() {
       {/* Main Content */}
       <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
         {activeTab === 'fcff' && <FcffGinzuView importedPatch={fcffImportedPatch} />}
+        {activeTab === 'korea' && <KoreaLabView />}
         {activeTab === 'wacc' && <WaccView />}
         {activeTab === 'rd' && <RdConverterView />}
         {activeTab === 'lease' && <LeaseConverterView />}

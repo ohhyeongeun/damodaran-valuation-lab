@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import {
   AppTabLink,
+  OFFICIAL_DATASETS,
   OFFICIAL_SPREADSHEETS,
   OfficialSpreadsheet,
   ParsedWorkbookResult,
@@ -11,9 +12,11 @@ import { SectionCard } from './FormControls';
 import { useI18n } from '../i18n/I18nContext';
 import {
   ArrowRight,
+  Database,
   Download,
   ExternalLink,
   FileSpreadsheet,
+  Search,
   Sparkles,
   Upload,
 } from 'lucide-react';
@@ -34,6 +37,7 @@ export const OpenSpreadsheetsView: React.FC<OpenSpreadsheetsViewProps> = ({
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [parsed, setParsed] = useState<ParsedWorkbookResult | null>(null);
   const [activeSheetIdx, setActiveSheetIdx] = useState(0);
+  const [rowSearch, setRowSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [appliedBanner, setAppliedBanner] = useState(false);
 
@@ -318,26 +322,47 @@ export const OpenSpreadsheetsView: React.FC<OpenSpreadsheetsViewProps> = ({
 
             {activeSheet && (
               <div>
-                <div className="mb-1.5 text-[11px] font-medium text-[#8B95A1]">{copy.showingRows}</div>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-[11px] font-medium text-[#8B95A1]">{copy.showingRows}</div>
+                  <div className="relative flex items-center">
+                    <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#8B95A1]" />
+                    <input
+                      type="text"
+                      value={rowSearch}
+                      onChange={(e) => setRowSearch(e.target.value)}
+                      placeholder="Filter rows (e.g. Korea, Tech...)"
+                      className="rounded-xl bg-[#F2F4F6] py-1.5 pl-8 pr-3 text-[12px] text-[#191F28] outline-none focus:ring-2 focus:ring-[#3182F6]/30 dark:bg-[#25272C] dark:text-white"
+                    />
+                  </div>
+                </div>
                 <div className="max-h-96 overflow-auto rounded-2xl border border-[#E5E8EB] bg-white dark:border-white/10 dark:bg-[#17171C]">
                   <table className="w-full text-left text-[12px] tabular-nums">
                     <tbody className="divide-y divide-[#F2F4F6] dark:divide-white/5">
-                      {activeSheet.rows.map((row, rIdx) => (
-                        <tr key={rIdx} className="hover:bg-[#F9FAFB] dark:hover:bg-white/5">
-                          <td className="border-r border-[#E5E8EB] bg-[#F2F4F6] px-2.5 py-1.5 text-[10px] font-semibold text-[#8B95A1] dark:border-white/10 dark:bg-[#25272C]">
-                            {rIdx + 1}
-                          </td>
-                          {row.map((cell, cIdx) => (
-                            <td
-                              key={cIdx}
-                              className="max-w-[200px] truncate border-r border-[#F2F4F6] px-2.5 py-1.5 text-[#333D4B] dark:border-white/5 dark:text-[#D1D6DB]"
-                              title={String(cell)}
-                            >
-                              {cell === '' ? '' : String(cell)}
+                      {activeSheet.rows
+                        .map((row, origIdx) => ({ row, origIdx }))
+                        .filter(({ row }) =>
+                          !rowSearch.trim()
+                            ? true
+                            : row.some((cell) =>
+                                String(cell).toLowerCase().includes(rowSearch.trim().toLowerCase())
+                              )
+                        )
+                        .map(({ row, origIdx }) => (
+                          <tr key={origIdx} className="hover:bg-[#F9FAFB] dark:hover:bg-white/5">
+                            <td className="border-r border-[#E5E8EB] bg-[#F2F4F6] px-2.5 py-1.5 text-[10px] font-semibold text-[#8B95A1] dark:border-white/10 dark:bg-[#25272C]">
+                              {origIdx + 1}
                             </td>
-                          ))}
-                        </tr>
-                      ))}
+                            {row.map((cell, cIdx) => (
+                              <td
+                                key={cIdx}
+                                className="max-w-[200px] truncate border-r border-[#F2F4F6] px-2.5 py-1.5 text-[#333D4B] dark:border-white/5 dark:text-[#D1D6DB]"
+                                title={String(cell)}
+                              >
+                                {cell === '' ? '' : String(cell)}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
                     </tbody>
                   </table>
                 </div>
@@ -401,6 +426,77 @@ export const OpenSpreadsheetsView: React.FC<OpenSpreadsheetsViewProps> = ({
                     {copy.openInApp} <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </SectionCard>
+      {/* Section C: Official Datasets & Korea Public Raw Data Portals */}
+      <SectionCard
+        title={
+          lang === 'ko'
+            ? '공식 오픈 데이터셋 & 한국 원시 금융데이터 포털'
+            : lang === 'zh'
+            ? '官方开放数据集与韩国公开原始金融数据门户'
+            : 'Official Open Datasets & Korea Public Raw Data Portals'
+        }
+        subtitle={
+          lang === 'ko'
+            ? 'Damodaran 연간 산업/국가 데이터셋(.xlsx/.xls)과 한국 상장사·KRX 옵션·금리 원시 데이터를 직접 내려받아 위 로컬 뷰어에 드롭할 수 있습니다.'
+            : lang === 'zh'
+            ? '直连 Damodaran 年度行业/国家数据集及韩国官方公开数据（Open DART、KRX、韩国央行 ECOS），下载后可直接拖入上方查看器。'
+            : 'Direct links to Damodaran annual datasets (.xlsx/.xls) and official Korean public raw data portals (Open DART, KRX, BOK ECOS, KOFIA).'
+        }
+      >
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+          {OFFICIAL_DATASETS.map((ds) => (
+            <div
+              key={ds.id}
+              className="flex flex-col justify-between rounded-2xl bg-[#F9FAFB] p-4 transition hover:bg-[#F2F4F6] dark:bg-[#25272C]/70 dark:hover:bg-[#25272C]"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <Database
+                      className={`h-4 w-4 shrink-0 ${
+                        ds.source === 'korea_public' ? 'text-[#00B87C]' : 'text-[#3182F6]'
+                      }`}
+                    />
+                    <h4 className="text-[13px] font-bold text-[#191F28] dark:text-white">
+                      {ds.title[lang]}
+                    </h4>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-lg px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                      ds.source === 'korea_public'
+                        ? 'bg-[#E6F9F2] text-[#008C5F] dark:bg-[#00B87C]/20 dark:text-[#3EE0A8]'
+                        : 'bg-[#E8F3FF] text-[#1B64DA] dark:bg-[#3182F6]/20 dark:text-[#64A8FF]'
+                    }`}
+                  >
+                    {ds.filenameOrPortal}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-[12px] leading-relaxed text-[#6B7684] dark:text-[#9EA6B2]">
+                  {ds.description[lang]}
+                </p>
+              </div>
+              <div className="mt-3.5">
+                <a
+                  href={ds.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 rounded-xl bg-white px-3 py-1.5 text-[12px] font-bold text-[#1B64DA] shadow-sm transition active:scale-[0.98] hover:bg-[#E8F3FF] dark:bg-[#1B1D21] dark:text-[#64A8FF]"
+                >
+                  {ds.source === 'damodaran' ? (
+                    <>
+                      <Download className="h-3.5 w-3.5" /> {copy.downloadOfficial}
+                    </>
+                  ) : (
+                    <>
+                      {ds.filenameOrPortal} <ExternalLink className="h-3.5 w-3.5" />
+                    </>
+                  )}
+                </a>
               </div>
             </div>
           ))}
