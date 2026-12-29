@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-const {evaluate, defaults, bandwidth, trajectory} = runInNewContext(
-  readFileSync('public/scanvalue/model.js','utf8')+'\n;({evaluate,defaults,bandwidth,trajectory})'
+const {evaluate, defaults, bandwidth, trajectory, cashEvents} = runInNewContext(
+  readFileSync('public/scanvalue/model.js','utf8')+'\n;({evaluate,defaults,bandwidth,trajectory,cashEvents})'
 );
 const run = overrides => evaluate({...defaults,...overrides});
 test('full slots and demand cap',()=>{
@@ -43,4 +43,52 @@ test('layout cost is incremental and demand caps joint benefit',()=>{
   assert.equal(r[7].extra,r[3].extra);
   assert.ok(r[7].npv<r[3].npv);
   assert.equal(run({newPrep:5})[4].extra,0);
+});
+
+// Independent integer oracle. Default durations in seconds, exact rational factors.
+test('bounded specification and observable cash flows',()=>{
+  let checked=0;
+  for(const demand of [0,10,14,15,17,19,20,21,100])
+  for(const block of [0,25,50,75,100])
+  for(const years of [1,5,30])
+  for(const rate of [0,8,100])
+  for(const margin of [0,1,6,50]){
+    const p={...defaults,demand,block,years,rate,margin};
+    const base=100n, q=BigInt(100+rate);
+    const denominator=q**BigInt(years);
+    const numerator=rate===0 ? BigInt(years)*denominator :
+      base*(denominator-base**BigInt(years))/BigInt(rate);
+    const rows=evaluate(p);
+    assert.equal(rows.length,8);
+    for(const [i,row] of rows.entries()){
+      const seconds=(i&1?1080:1500)+(i&4?180:300)+(i&2?30:240)*block/100;
+      const slots=Math.floor(28800/seconds);
+      const initial=Math.min(demand,Math.floor(28800/(1800+240*block/100)));
+      const capex=(i&1?16000:0)+(i&2?4000:0)+(i&4?3500:0);
+      const recurring=(i&1?800:0)+(i&2?200:0)+(i&4?100:0);
+      const extra=Math.min(demand,slots)-initial;
+      const net=extra*250*margin-recurring;
+      const exact=BigInt(net)*numerator-BigInt(capex)*denominator;
+      const expected=Number(exact)/Number(denominator);
+      assert.equal(row.capacity,slots);
+      assert.equal(row.count,Math.min(demand,slots));
+      assert.equal(row.extra,extra);
+      assert.ok(Math.abs(row.npv-expected)<1e-6);
+      assert.equal(row.extra>=row.required,exact>=0n);
+      const events=Array.from(cashEvents(row,p));
+      assert.equal(events.length,years+1);
+      assert.equal(events[0][3],-capex);
+      let total=-0;
+      for(const [year,event] of events.entries()){
+        assert.equal(event[1],year);
+        assert.equal(event[2],year?'operations':'capex');
+        assert.equal(event[3],year?net:-capex);
+        total+=event[5];
+        assert.equal(total,event[6]);
+      }
+      assert.ok(Math.abs(total-expected)<1e-6);
+      checked++;
+    }
+  }
+  assert.equal(checked,12960);
 });

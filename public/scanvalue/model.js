@@ -76,4 +76,16 @@ function evaluate(p) {
   }
   return rows;
 }
-if (typeof module!=='undefined') module.exports={evaluate,defaults,bandwidth,trajectory};
+if (typeof module!=='undefined') module.exports={evaluate,defaults,bandwidth,trajectory,cashEvents};
+
+// Observable cash events, including the initial outlay at time zero.
+function* cashEvents(row,p) {
+  let balance=-row.cost;
+  yield [row.name,0,'capex',-row.cost,1,-row.cost,balance];
+  for(let year=1;year<=p.years;year++){
+    const factor=1/(1+p.rate/100)**year;
+    const present=row.flow*factor;
+    balance+=present;
+    yield [row.name,year,'operations',row.flow,factor,present,balance];
+  }
+}
