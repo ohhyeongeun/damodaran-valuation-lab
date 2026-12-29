@@ -2,12 +2,12 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-const {evaluate, defaults, bandwidth} = runInNewContext(
-  readFileSync('public/scanvalue/model.js','utf8')+'\n;({evaluate,defaults,bandwidth})'
+const {evaluate, defaults, bandwidth, trajectory} = runInNewContext(
+  readFileSync('public/scanvalue/model.js','utf8')+'\n;({evaluate,defaults,bandwidth,trajectory})'
 );
 const run = overrides => evaluate({...defaults,...overrides});
 test('full slots and demand cap',()=>{
-  assert.deepEqual(Array.from(run({}),r=>r.count),[14,17,15,20]);
+  assert.deepEqual(Array.from(run({}),r=>r.count),[14,17,15,20,15,19,16,20]);
   assert.ok(run({demand:10}).every(r=>r.extra===0 && r.npv<=0));
 });
 test('asynchronous writes remove storage benefit',()=>{
@@ -28,4 +28,19 @@ test('invalid inputs and fio conversion',()=>{
   assert.equal(bandwidth({jobs:[job]}),250);
   for(const jobs of [[],[job,job],[{...job,error:1}]])
     assert.throws(()=>bandwidth({jobs}));
+});
+
+test('6-DoF sample intervals, path length and malformed tracks',()=>{
+  const csv='x,y,z,yaw,pitch,roll\n0,0,0,0,0,0\n3,4,0,10,0,0\n3,4,1,0,0,0';
+  const t=trajectory(csv,2);
+  assert.equal(t.meters,6);
+  assert.equal(t.minutes,1/60);
+  assert.throws(()=>trajectory(csv,0));
+  assert.throws(()=>trajectory(csv+'\n1,2,,,3,4',2));
+});
+test('layout cost is incremental and demand caps joint benefit',()=>{
+  const r=run({});
+  assert.equal(r[7].extra,r[3].extra);
+  assert.ok(r[7].npv<r[3].npv);
+  assert.equal(run({newPrep:5})[4].extra,0);
 });

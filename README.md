@@ -15,7 +15,7 @@ Open-source interactive corporate finance and valuation web toolkit implementing
 
 [Open ScanValue](https://ohhyeongeun.github.io/damodaran-valuation-lab/scanvalue/) · [한국어 설명과 검증 방법](public/scanvalue/README.md)
 
-Compare MRI protocol changes and storage upgrades using demand-limited capacity, incremental NPV and break-even volume. Includes local fio JSON import and CSV export. All defaults are synthetic.
+Compare MRI protocol changes, storage upgrades and preparation workflows using demand-limited capacity, incremental NPV and break-even volume. Includes local fio JSON and 6-DoF CSV import and CSV export. All defaults are synthetic.
 
 ## License & Attribution
 
