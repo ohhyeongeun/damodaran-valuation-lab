@@ -1,0 +1,90 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScanValue · MRI 투자 분석</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6fa;color:#172946;font:15px/1.55 system-ui,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{max-width:1190px;margin:auto;padding:26px 4%}header,.line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+b, a{color:#12665d}header b{letter-spacing:2px}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-1.5px;margin:26px 0 6px}p{margin:4px 0 18px;color:#53637a}
+button,input,select{font:inherit;border-radius:8px;border:1px solid #ccd6e4;background:white;color:inherit;padding:7px 10px}
+button{cursor:pointer;font-weight:600}button:hover{background:#dcefea}button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:305px minmax(0,1fr);gap:18px}section,aside{padding:20px;background:white;border-radius:16px;border:1px solid #e1e8ef;min-width:0}section{margin-bottom:14px}
+h2,summary{font-size:17px;font-weight:700;margin:0 0 12px}summary{cursor:pointer}label{font-size:13px;display:flex;align-items:center;justify-content:space-between;margin:7px 0}input{width:102px;text-align:right}
+details+details{border-top:1px solid #e4e9ef;margin-top:15px;padding-top:14px}
+.hero{background:#122d45;color:white;border:0}.hero strong{font-size:30px;color:#71edcb}.hero p{color:#d4e3ed;margin:6px 0}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;text-align:right}td,th{padding:11px 7px;border-bottom:1px solid #edf1f6}th:first-child,td:first-child{text-align:left}th,small,footer{color:#596b82;font-size:13px}
+.best{background:#def7ef;color:#075c51;font-weight:700}.neg,#error{color:#b63d34}
+.bar{display:grid;grid-template-columns:70px 1fr 83px;align-items:center;gap:8px;margin:12px 0;font-size:13px;text-align:right}.track{background:linear-gradient(90deg,#f3f6fa 49.8%,#9eafbf 50%,#f3f6fa 50.2%);height:18px;border-radius:4px}.track div{height:100%;border-radius:4px}
+input[type=file]{width:100%;font-size:12px;margin:8px 0}#error{position:sticky;top:0;background:#fff1ec;z-index:1}#error:not(:empty){padding:12px}footer{padding:14px 0}
+@media(max-width:820px){.grid{display:flex;flex-direction:column}.grid>div{order:-1}section,aside{padding:14px}td,th{padding:9px 5px;font-size:12px}}
+</style>
+<main>
+<header><b>SCANVALUE / 01</b><div><button id="reset">예시 복원</button> <button id="save">CSV 저장</button></div></header>
+<h1>MRI 검사실, 어디에 투자할까?</h1>
+<p>촬영 시간과 저장 대기가 검사 건수와 순현재가치(NPV)에 미치는 영향을 비교합니다. 모든 초기값은 가상 예시입니다.</p>
+<div id="error" role="alert"></div>
+<div class="grid">
+<aside id="controls">
+<details open><summary>01　검사실 운영</summary></details>
+<details open><summary>02　저장 경로</summary><small>다음 검사를 막는 쓰기 시간만 반영합니다. 완전 비동기라면 0%로 설정하세요.</small></details>
+<details open><summary>03　투자 가정</summary></details>
+<details><summary>fio JSON 가져오기</summary><select id="target" aria-label="쓰기 속도 적용 대상"><option value="next">변경 쓰기</option><option value="old">기존 쓰기</option></select>
+<input type="file" id="file" accept=".json" aria-label="fio 결과"><small id="status">단일 작업의 쓰기 대역폭만 읽습니다. 파일은 전송되지 않습니다.</small></details>
+</aside>
+<div><div id="result" aria-live="polite"></div>
+<section><h2>가정과 한계</h2><small>화질과 안전성이 동등하다고 가정합니다. 검사당 준비·촬영·동기 저장 시간을 더해 하루에 완료할 수 있는 건수만 계산합니다. 수요와 비용은 매년 일정하며 세금·잔존가치·장애는 제외합니다. 실제 임상 성능이나 수익을 보장하지 않습니다.</small></section></div>
+</div>
+<footer>독립 교육용 모델 · 연구 참고　<a href="https://github.com/SNU-LIST/SequenceSearch">SequenceSearch</a>　<a href="https://github.com/snu-csl/nvmevirt">NVMeVirt</a>　<a href="https://github.com/snu-csl/io-profiler">io-profiler</a></footer>
+</main>
+<script src="model.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:2});
+const panels=document.querySelectorAll('details');
+Object.entries(fields).forEach(([k,[label,value,min,max]],i)=>{
+  panels[i<6?0:i<10?1:2].insertAdjacentHTML('beforeend',
+    '<label>'+label+'<input type="number" step="'+(['days','demand','years'].includes(k)?1:'any')+'" id="'+k+'" min="'+min+'" max="'+max+'" value="'+value+'"></label>');
+});
+const params=()=>Object.fromEntries(Object.keys(fields).map(k=>[k,el(k).valueAsNumber]));
+function render(){
+  const p=params();
+  let rows;
+  try {rows=evaluate(p)} catch(e){
+    el('error').textContent=e.message;
+    el('result').replaceChildren();
+    el('save').disabled=true;
+    return;
+  }
+  el('error').textContent='';
+  el('save').disabled=false;
+  const best=rows.reduce((a,b)=>a.npv>=b.npv?a:b);
+  const scale=Math.max(1,...rows.map(r=>Math.abs(r.npv)));
+  const bars=rows.map(r=>`<div class="bar"><span>${r.name}</span><div class="track"><div style="background:${r.npv<0?'#dd7666':'#139482'};width:${48*Math.abs(r.npv)/scale}%;margin-left:${50+48*Math.min(0,r.npv)/scale}%"></div></div><span>${fmt(r.npv)}</span></div>`).join('');
+  const body=rows.map(r=>`<tr class="${r===best?'best':''}"><td>${r.name}</td><td>${fmt(r.wait)}</td><td>${fmt(r.cycle)}</td><td>${r.count} / ${r.capacity}</td><td>${fmt(r.flow)}</td><td>${r===rows[0]?'—':isFinite(r.required)?r.required:'불가'}</td></tr>`).join('');
+  const sensitivity=[0,25,50,75,100].map(block=>`<tr><td>${block}%</td>${evaluate({...p,block}).slice(1).map(r=>`<td class="${r.npv<0?'neg':''}">${fmt(r.npv)}</td>`).join('')}</tr>`).join('');
+  el('result').innerHTML=`<section class="hero"><div class="line"><h2>최대 NPV · ${best.name}</h2><span>${p.years}년 / 연 ${fmt(p.rate)}%</span></div><strong>${fmt(best.npv)} 만원</strong><p>현행 대비 하루 ${best.extra}건 증가　·　초기 투자 ${fmt(best.cost)}만원</p></section>
+  <section><h2>현행 대비 순현재가치 (만원)</h2>${bars}</section>
+  <section><h2>하루 처리량과 손익분기점</h2><div class="scroll"><table><thead><tr><th>시나리오</th><th>대기(분)</th><th>총 분/건</th><th>실행 / 한도</th><th>연 순증(만원)</th><th>필요 증분</th></tr></thead><tbody>${body}</tbody></table></div><small>필요 증분은 NPV가 0 이상이 되려면 매일 추가로 완료해야 하는 최소 건수입니다.</small></section>
+  <section><h2>동기 대기 비율별 NPV (만원)</h2><div class="scroll"><table><thead><tr><th>대기 비율</th><th>촬영 개선</th><th>저장 교체</th><th>동시 도입</th></tr></thead><tbody>${sensitivity}</tbody></table></div></section>`;
+}
+el('controls').oninput=render;
+el('reset').onclick=()=>{for(const k in defaults)el(k).value=defaults[k];el('status').textContent='예시를 복원했습니다.';render()};
+el('file').onchange=async e=>{
+  const f=e.target.files[0], k=el('target').value;
+  if(!f)return;
+  try{
+    if(f.size>5000000)throw Error('5 MB 이하 파일을 선택하세요.');
+    el(k).value=bandwidth(JSON.parse(await f.text()));
+    el('status').textContent=fields[k][0]+' 적용 완료';
+    render();
+  }catch(err){el('status').textContent=err instanceof SyntaxError?'JSON 형식을 확인하세요.':err.message}
+  e.target.value='';
+};
+el('save').onclick=()=>{
+  const p=params(), rows=evaluate(p);
+  const csv=[['scenario','wait_min','cycle_min','capacity','count','extra','capex_10kKRW','annual_10kKRW','npv_10kKRW','required_extra',...Object.keys(p)],
+    ...rows.map(r=>[...Object.values(r),...Object.values(p)])].map(row=>row.join(',')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));
+  a.download='scanvalue.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+render();
+</script></html>

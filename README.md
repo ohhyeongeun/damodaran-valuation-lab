@@ -11,6 +11,12 @@ Open-source interactive corporate finance and valuation web toolkit implementing
 5. **Black-Scholes-Merton & Real Options (`optval`)** — Employee Stock Options (with iterative warrant dilution adjustment), Patent / Option to Delay, and Equity as a Call Option in Distressed Firms + Greeks.
 6. **DDM / FCFE & Fundamental Multiples (`divginzu` / `fcfeginzu`)** — 2-Stage and H-Model equity valuation plus Justified P/E, P/B, and P/S multiples.
 
+## ScanValue · MRI 투자 분석
+
+[Open ScanValue](https://ohhyeongeun.github.io/damodaran-valuation-lab/scanvalue/) · [한국어 설명과 검증 방법](public/scanvalue/README.md)
+
+Compare MRI protocol changes and storage upgrades using demand-limited capacity, incremental NPV and break-even volume. Includes local fio JSON import and CSV export. All defaults are synthetic.
+
 ## License & Attribution
 
 - **Code License**: MIT License (original TypeScript/React implementation).
